@@ -1719,50 +1719,77 @@
                 const APIS = [
                     {
                         url: "https://sonujson-v5.pages.dev/Data/events/cricket.json",
+                        secondaryUrl: "https://raw.githubusercontent.com/dilzyking/allrounderlive/main/api/cricket.json",
                         gridId: "cricketMatchesGrid",
                         category: "Cricket",
                         emptyText: "No live cricket matches scheduled right now."
                     },
                     {
                         url: "https://sonujson-v5.pages.dev/Data/willow.json",
+                        secondaryUrl: null,
                         gridId: "willowMatchesGrid",
                         category: "Willow Cricket",
                         emptyText: "No live Willow matches scheduled right now."
                     },
                     {
                         url: "https://raw.githubusercontent.com/kajju027/Fancode-Events-Json/refs/heads/main/fancode.json?t=1794558070732",
+                        secondaryUrl: "https://sportlink-fancode10.pages.dev/fan.json",
                         gridId: "fancodeMatchesGrid",
                         category: "FanCode",
                         emptyText: "No live FanCode matches scheduled right now."
                     },
                     {
                         url: "https://raw.githubusercontent.com/kajju027/SonyLiv-Events-Json/refs/heads/main/sonyliv.json?t=1794558070733",
+                        secondaryUrl: null,
                         gridId: "sonylivMatchesGrid",
                         category: "Sony LIV",
                         emptyText: "No live Sony LIV matches scheduled right now."
                     },
                     {
                         url: "https://sonujson-v5.pages.dev/Data/events/football.json",
+                        secondaryUrl: "https://allrounderlive.in/api/football.json",
                         gridId: "footballMatchesGrid",
                         category: "Football",
                         emptyText: "No live football matches scheduled right now."
                     },
                     {
                         url: "https://matchdekho.in/api/world-sports.json",
+                        secondaryUrl: "https://allrounderlive.in/api/world-sports.json",
                         gridId: "worldSportsGrid",
                         category: "World Sports",
                         emptyText: "No live world sports matches scheduled right now. Check back soon!"
                     }
                 ];
 
-                APIS.forEach(api => {
-                    const gridEl = document.getElementById(api.gridId);
-                    if (!gridEl) return;
-                    fetch(api.url)
+                function fetchMatchesWithFallback(primaryUrl, secondaryUrl) {
+                    return fetch(primaryUrl)
                         .then(res => {
                             if (!res.ok) throw new Error("HTTP " + res.status);
                             return res.json();
                         })
+                        .then(data => {
+                            const matches = Array.isArray(data) ? data : ((data && Array.isArray(data.matches)) ? data.matches : ((data && Array.isArray(data.Matches)) ? data.Matches : []));
+                            if ((!matches || matches.length === 0) && secondaryUrl) {
+                                throw new Error("Empty matches, using secondary fallback");
+                            }
+                            return data;
+                        })
+                        .catch(err => {
+                            if (secondaryUrl) {
+                                return fetch(secondaryUrl)
+                                    .then(res => {
+                                        if (!res.ok) throw new Error("HTTP " + res.status);
+                                        return res.json();
+                                    });
+                            }
+                            throw err;
+                        });
+                }
+
+                APIS.forEach(api => {
+                    const gridEl = document.getElementById(api.gridId);
+                    if (!gridEl) return;
+                    fetchMatchesWithFallback(api.url, api.secondaryUrl)
                         .then(data => {
                             renderMatchesGrid(gridEl, data, api.category, api.emptyText);
                         })

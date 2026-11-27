@@ -5,11 +5,11 @@
   <script disable-devtool-auto src="https://cdn.jsdelivr.net/npm/disable-devtool@latest/disable-devtool.min.js" url="about:blank"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PlayUp | Live Cricket, Movies &amp; Series</title>
+  <title>PlayUp | Live Sports</title>
   <meta name="description"
-    content="PlayUp is your destination for live cricket, movies, series and entertainment. Explore the latest cricket and entertainment content in one place.">
+    content="PlayUp is your destination for live sports and cricket streaming. Explore live matches and sports tournament streams in one place.">
   <meta name="keywords"
-    content="PlayUp, PlayUp Cricket, PlayUp Cricket Live, PlayUp Live Cricket, PlayUp Movies, PlayUp Series, PlayUp TV">
+    content="PlayUp, PlayUp Cricket, PlayUp Sports, PlayUp Live Sports, PlayUp Cricket Live, PlayUp Live Stream">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta name="theme-color" content="#121019">
   <meta name="google-site-verification" content="googleb668cbe1029a79e4">
@@ -20,17 +20,17 @@
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="PlayUp">
-  <meta property="og:title" content="PlayUp | Live Cricket, Movies &amp; Series">
+  <meta property="og:title" content="PlayUp | Live Sports">
   <meta property="og:description"
-    content="PlayUp is your destination for live cricket, movies, series and entertainment. Explore the latest cricket and entertainment content in one place.">
+    content="PlayUp is your destination for live sports and cricket streaming. Explore live matches and sports tournament streams in one place.">
   <meta property="og:url" content="https://playupp.pages.dev/">
   <meta property="og:image" content="https://playupp.pages.dev/public/favicon.png">
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="PlayUp | Live Cricket, Movies &amp; Series">
+  <meta name="twitter:title" content="PlayUp | Live Sports">
   <meta name="twitter:description"
-    content="PlayUp is your destination for live cricket, movies, series and entertainment. Explore the latest cricket and entertainment content in one place.">
+    content="PlayUp is your destination for live sports and cricket streaming. Explore live matches and sports tournament streams in one place.">
   <!-- Favicon for Google Search & Browsers -->
   <link rel="icon" type="image/x-icon" href="/public/favicon.ico">
   <link rel="icon" type="image/png" sizes="48x48" href="/public/favicon.png">
@@ -240,22 +240,66 @@
         });
     }
 
+    function fetchSportsWithFallback(primaryUrl, secondaryUrl, timeoutMs) {
+      timeoutMs = timeoutMs || 4500;
+      return fetchWithTimeout(primaryUrl, timeoutMs)
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(function (data) {
+          var matches = Array.isArray(data) ? data : ((data && Array.isArray(data.matches)) ? data.matches : ((data && Array.isArray(data.Matches)) ? data.Matches : []));
+          if ((!matches || matches.length === 0) && secondaryUrl) {
+            throw new Error('Empty matches, fallback to secondary');
+          }
+          return data;
+        })
+        .catch(function (err) {
+          if (secondaryUrl) {
+            return fetchWithTimeout(secondaryUrl, timeoutMs)
+              .then(function (res) {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+              });
+          }
+          return null;
+        });
+    }
+
     window._cricketFetch = fetchCricketMatches();
     window._sportsJsonFetch = fetchWithTimeout('https://sonujson-v6.pages.dev/Data/sports.json', 4000)
       .then(function (r) { return r.json(); })
       .catch(function () { return null; });
-    window._willowJsonFetch = fetchWithTimeout('https://allrounderlive.com/api/cricket.json', 4500)
-      .then(function (r) { return r.json(); })
-      .catch(function () { return null; });
-    window._worldSportsJsonFetch = fetchWithTimeout('https://allrounderlive.in/api/world-sports.json', 4500)
-      .then(function (r) { return r.json(); })
-      .catch(function () { return null; });
-    window._footballJsonFetch = fetchWithTimeout('https://allrounderlive.in/api/football.json', 4500)
-      .then(function (r) { return r.json(); })
-      .catch(function () { return null; });
-    window._fancodeJsonFetch = fetchWithTimeout('https://sportlink-fancode10.pages.dev/fan.json', 4500)
-      .then(function (r) { return r.json(); })
-      .catch(function () { return null; });
+    window._cricketJsonFetch = fetchSportsWithFallback(
+      'https://sonujson-v5.pages.dev/Data/events/cricket.json',
+      'https://raw.githubusercontent.com/dilzyking/allrounderlive/main/api/cricket.json',
+      4500
+    );
+    window._willowJsonFetch = fetchSportsWithFallback(
+      'https://sonujson-v5.pages.dev/Data/willow.json',
+      null,
+      4500
+    );
+    window._fancodeJsonFetch = fetchSportsWithFallback(
+      'https://raw.githubusercontent.com/kajju027/Fancode-Events-Json/refs/heads/main/fancode.json?t=1794558070732',
+      'https://sportlink-fancode10.pages.dev/fan.json',
+      4500
+    );
+    window._sonylivJsonFetch = fetchSportsWithFallback(
+      'https://raw.githubusercontent.com/kajju027/SonyLiv-Events-Json/refs/heads/main/sonyliv.json?t=1794558070733',
+      null,
+      4500
+    );
+    window._footballJsonFetch = fetchSportsWithFallback(
+      'https://sonujson-v5.pages.dev/Data/events/football.json',
+      'https://allrounderlive.in/api/football.json',
+      4500
+    );
+    window._worldSportsJsonFetch = fetchSportsWithFallback(
+      'https://matchdekho.in/api/world-sports.json',
+      'https://allrounderlive.in/api/world-sports.json',
+      4500
+    );
     window._channelsJsonFetch = fetchWithTimeout('./channels.json', 3500)
       .then(function (r) { return r.json(); })
       .catch(function () { return null; });
@@ -2886,14 +2930,16 @@
     }
 
     /* ─── LIVE SPORTS MATCH CAROUSELS SPACING ─── */
-    #live-matches {
+    #cricket-matches {
       padding-top: 48px;
       padding-bottom: 24px;
     }
 
-    #world-sports,
+    #live-matches,
+    #fancode-matches,
+    #sonyliv-matches,
     #football-matches,
-    #fancode-matches {
+    #world-sports {
       padding-top: 24px;
       padding-bottom: 24px;
     }
@@ -2902,29 +2948,35 @@
       padding-top: 36px;
     }
 
+    #cricket-matches .s-desc,
     #live-matches .s-desc,
-    #world-sports .s-desc,
+    #fancode-matches .s-desc,
+    #sonyliv-matches .s-desc,
     #football-matches .s-desc,
-    #fancode-matches .s-desc {
+    #world-sports .s-desc {
       margin-bottom: 0 !important;
     }
 
+    #cricket-matches .willow-matches-grid,
     #live-matches .willow-matches-grid,
-    #world-sports .willow-matches-grid,
+    #fancode-matches .willow-matches-grid,
+    #sonyliv-matches .willow-matches-grid,
     #football-matches .willow-matches-grid,
-    #fancode-matches .willow-matches-grid {
+    #world-sports .willow-matches-grid {
       margin-top: 14px !important;
     }
 
     @media (max-width: 768px) {
-      #live-matches {
+      #cricket-matches {
         padding-top: 36px !important;
         padding-bottom: 18px !important;
       }
 
-      #world-sports,
+      #live-matches,
+      #fancode-matches,
+      #sonyliv-matches,
       #football-matches,
-      #fancode-matches {
+      #world-sports {
         padding-top: 18px !important;
         padding-bottom: 18px !important;
       }
@@ -2933,28 +2985,34 @@
         padding-top: 24px !important;
       }
 
+      #cricket-matches .willow-matches-grid,
       #live-matches .willow-matches-grid,
-      #world-sports .willow-matches-grid,
+      #fancode-matches .willow-matches-grid,
+      #sonyliv-matches .willow-matches-grid,
       #football-matches .willow-matches-grid,
-      #fancode-matches .willow-matches-grid {
+      #world-sports .willow-matches-grid {
         margin-top: 12px !important;
       }
     }
 
-    /* ─── LIVE CHANNELS (24/7 TV Streams) ─── */
-    #channelsCol .s-label {
+    /* ─── LIVE CHANNELS (24/7 TV Streams & Sports Channels) ─── */
+    #channelsCol .s-label,
+    #sportsChannelsCol .s-label {
       margin-bottom: 6px;
     }
 
-    #channelsCol .s-title {
+    #channelsCol .s-title,
+    #sportsChannelsCol .s-title {
       margin-bottom: 8px;
     }
 
-    #channelsCol .s-desc {
+    #channelsCol .s-desc,
+    #sportsChannelsCol .s-desc {
       margin-bottom: 12px;
     }
 
-    #channelsCol .match-card {
+    #channelsCol .match-card,
+    #sportsChannelsCol .match-card {
       margin-top: 0 !important;
       background: transparent;
     }
@@ -3288,15 +3346,40 @@
     </div>
   </div>
 
-  <div class="divider"></div>
+  <div class="divider" id="cricketDivider"></div>
 
-  <!-- ═══ LIVE MATCHES ═══════════════ -->
-  <div class="section" id="live-matches">
+  <!-- ═══ 1. LIVE CRICKET MATCHES ═══════════════ -->
+  <div class="section" id="cricket-matches">
     <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap">
       <div>
         <div class="s-label" style="color:#3b82f6">Cricket Tournaments</div>
         <div class="s-title">Live Cricket Matches</div>
         <div class="s-desc">Tap any live match stream to start watching immediately in HD quality.</div>
+      </div>
+      <div class="scroll-arrows" style="display:flex;gap:8px;flex-shrink:0;margin-bottom:4px">
+        <button type="button" class="btn-scroll-arrow" id="scrollCricketLeft" aria-label="Scroll cricket matches left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button type="button" class="btn-scroll-arrow" id="scrollCricketRight" aria-label="Scroll cricket matches right">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="cricketMatchesGrid" class="willow-matches-grid" style="margin-top:14px">
+      <div style="padding:24px;color:var(--text-3);font-size:14px;width:100%;flex:1 0 100%;text-align:center">Loading live cricket matches...</div>
+    </div>
+  </div>
+
+  <div class="divider" id="willowDivider"></div>
+
+  <!-- ═══ 2. WILLOW LIVE MATCHES ═══════════════ -->
+  <div class="section" id="live-matches">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap">
+      <div>
+        <div class="s-label" style="color:#3b82f6">Willow Cricket</div>
+        <div class="s-title">Willow Matches</div>
+        <div class="s-desc">Official Willow cricket streams and multi-server tournament feeds.</div>
       </div>
       <div class="scroll-arrows" style="display:flex;gap:8px;flex-shrink:0;margin-bottom:4px">
         <button type="button" class="btn-scroll-arrow" id="scrollWillowLeft" aria-label="Scroll matches left">
@@ -3309,63 +3392,13 @@
     </div>
 
     <div id="willowMatchesGrid" class="willow-matches-grid" style="margin-top:14px">
-      <div style="padding:24px;color:var(--text-3);font-size:14px;width:100%;flex:1 0 100%;text-align:center">Loading live matches...</div>
-    </div>
-  </div>
-
-  <div class="divider" id="worldSportsDivider"></div>
-
-  <!-- ═══ LIVE WORLD SPORTS ═══════════════ -->
-  <div class="section" id="world-sports">
-    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap">
-      <div>
-        <div class="s-label" style="color:#3b82f6">Global Sports</div>
-        <div class="s-title">Live World Sports</div>
-        <div class="s-desc">Football, tennis, basketball &amp; international live tournament streams.</div>
-      </div>
-      <div class="scroll-arrows" style="display:flex;gap:8px;flex-shrink:0;margin-bottom:4px">
-        <button type="button" class="btn-scroll-arrow" id="scrollWorldSportsLeft" aria-label="Scroll world sports left">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-        </button>
-        <button type="button" class="btn-scroll-arrow" id="scrollWorldSportsRight" aria-label="Scroll world sports right">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
-        </button>
-      </div>
-    </div>
-
-    <div id="worldSportsGrid" class="willow-matches-grid" style="margin-top:14px">
-      <div style="padding:24px;color:var(--text-3);font-size:14px;width:100%;flex:1 0 100%;text-align:center">Loading world sports...</div>
-    </div>
-  </div>
-
-  <div class="divider" id="footballDivider"></div>
-
-  <!-- ═══ LIVE FOOTBALL ═══════════════ -->
-  <div class="section" id="football-matches">
-    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap">
-      <div>
-        <div class="s-label" style="color:#3b82f6">Football Tournaments</div>
-        <div class="s-title">Live Football Matches</div>
-        <div class="s-desc">Premier League, Champions League, La Liga &amp; international football streams.</div>
-      </div>
-      <div class="scroll-arrows" style="display:flex;gap:8px;flex-shrink:0;margin-bottom:4px">
-        <button type="button" class="btn-scroll-arrow" id="scrollFootballLeft" aria-label="Scroll football matches left">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-        </button>
-        <button type="button" class="btn-scroll-arrow" id="scrollFootballRight" aria-label="Scroll football matches right">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
-        </button>
-      </div>
-    </div>
-
-    <div id="footballMatchesGrid" class="willow-matches-grid" style="margin-top:14px">
-      <div style="padding:24px;color:var(--text-3);font-size:14px;width:100%;flex:1 0 100%;text-align:center">Loading football matches...</div>
+      <div style="padding:24px;color:var(--text-3);font-size:14px;width:100%;flex:1 0 100%;text-align:center">Loading Willow matches...</div>
     </div>
   </div>
 
   <div class="divider" id="fancodeDivider"></div>
 
-  <!-- ═══ LIVE FANCODE ═══════════════ -->
+  <!-- ═══ 3. LIVE FANCODE ═══════════════ -->
   <div class="section" id="fancode-matches">
     <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap">
       <div>
@@ -3388,17 +3421,92 @@
     </div>
   </div>
 
+  <div class="divider" id="sonylivDivider"></div>
+
+  <!-- ═══ 4. SONY LIV MATCHES ═══════════════ -->
+  <div class="section" id="sonyliv-matches">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap">
+      <div>
+        <div class="s-label" style="color:#3b82f6">Sony LIV Sports</div>
+        <div class="s-title">Sony LIV Matches</div>
+        <div class="s-desc">Live coverage of international cricket, tennis, UEFA &amp; racing on Sony LIV.</div>
+      </div>
+      <div class="scroll-arrows" style="display:flex;gap:8px;flex-shrink:0;margin-bottom:4px">
+        <button type="button" class="btn-scroll-arrow" id="scrollSonylivLeft" aria-label="Scroll sonyliv matches left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button type="button" class="btn-scroll-arrow" id="scrollSonylivRight" aria-label="Scroll sonyliv matches right">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="sonylivMatchesGrid" class="willow-matches-grid" style="margin-top:14px">
+      <div style="padding:24px;color:var(--text-3);font-size:14px;width:100%;flex:1 0 100%;text-align:center">Loading Sony LIV matches...</div>
+    </div>
+  </div>
+
+  <div class="divider" id="footballDivider"></div>
+
+  <!-- ═══ 5. LIVE FOOTBALL ═══════════════ -->
+  <div class="section" id="football-matches">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap">
+      <div>
+        <div class="s-label" style="color:#3b82f6">Football Tournaments</div>
+        <div class="s-title">Live Football Matches</div>
+        <div class="s-desc">Premier League, Champions League, La Liga &amp; international football streams.</div>
+      </div>
+      <div class="scroll-arrows" style="display:flex;gap:8px;flex-shrink:0;margin-bottom:4px">
+        <button type="button" class="btn-scroll-arrow" id="scrollFootballLeft" aria-label="Scroll football matches left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button type="button" class="btn-scroll-arrow" id="scrollFootballRight" aria-label="Scroll football matches right">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="footballMatchesGrid" class="willow-matches-grid" style="margin-top:14px">
+      <div style="padding:24px;color:var(--text-3);font-size:14px;width:100%;flex:1 0 100%;text-align:center">Loading football matches...</div>
+    </div>
+  </div>
+
+  <div class="divider" id="worldSportsDivider"></div>
+
+  <!-- ═══ 6. LIVE WORLD SPORTS ═══════════════ -->
+  <div class="section" id="world-sports">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap">
+      <div>
+        <div class="s-label" style="color:#3b82f6">Global Sports</div>
+        <div class="s-title">Live World Sports</div>
+        <div class="s-desc">Football, tennis, basketball &amp; international live tournament streams.</div>
+      </div>
+      <div class="scroll-arrows" style="display:flex;gap:8px;flex-shrink:0;margin-bottom:4px">
+        <button type="button" class="btn-scroll-arrow" id="scrollWorldSportsLeft" aria-label="Scroll world sports left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button type="button" class="btn-scroll-arrow" id="scrollWorldSportsRight" aria-label="Scroll world sports right">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="worldSportsGrid" class="willow-matches-grid" style="margin-top:14px">
+      <div style="padding:24px;color:var(--text-3);font-size:14px;width:100%;flex:1 0 100%;text-align:center">Loading world sports...</div>
+    </div>
+  </div>
+
   <div class="divider" id="sportsDivider"></div>
 
   <!-- ═══ SPORTS CHANNELS: Star & Sony Sports ═══════════════ -->
   <div class="section" id="sportsChannelsCol">
-    <div class="s-label">Sports Channels</div>
-    <div class="s-title">Star &amp; Sony Sports</div>
-    <div class="s-desc">Live cricket, football &amp; multi-language sports broadcast streams.</div>
-    <div class="match-card" style="margin-top:20px">
+    <div class="s-label" style="color:#3b82f6">Star &amp; Sony Sports</div>
+    <div class="s-title">Switch instantly</div>
+    <div class="s-desc">Tap any channel to start watching. If one stream fails, try another channel.</div>
+    <div class="match-card">
       <div class="match-card-header">
-        <div class="match-card-title">Sports HD Feeds</div>
-        <div class="match-card-badge">HD LIVE</div>
+        <div class="match-card-title">24/7 Sports Streams</div>
+        <div class="match-card-badge">ONLINE</div>
       </div>
       <div class="ch-grid" id="sportsChGrid">
         <div style="padding:16px;color:var(--text-3);font-size:13px;grid-column:1/-1;text-align:center">Loading sports channels...</div>
@@ -3644,8 +3752,8 @@
       'sonyeng', 'eng', 'main2', 'sony1', 'sony3', 'main5', 'fox1hd', 'fox2hd', 'cricbuzz', 'cricbuzz2', 'willow', 'willow2', 'willow3', 'zee', 'tnt1', 'tnt sports 1'
     ]);
 
-    var SITE_TITLE = 'PlayUp | Live Cricket, Movies & Series';
-    var DEFAULT_SITE_TITLE = 'PlayUp | Live Cricket, Movies & Series';
+    var SITE_TITLE = 'PlayUp | Live Sports';
+    var DEFAULT_SITE_TITLE = 'PlayUp | Live Sports';
     window.SITE_TITLE = SITE_TITLE;
 
     function setLivePageTitle(channelName) {
@@ -4468,10 +4576,12 @@
           });
         }
       }
+      wireScrollArrow('scrollCricketLeft', 'scrollCricketRight', 'cricketMatchesGrid');
       wireScrollArrow('scrollWillowLeft', 'scrollWillowRight', 'willowMatchesGrid');
-      wireScrollArrow('scrollWorldSportsLeft', 'scrollWorldSportsRight', 'worldSportsGrid');
-      wireScrollArrow('scrollFootballLeft', 'scrollFootballRight', 'footballMatchesGrid');
       wireScrollArrow('scrollFancodeLeft', 'scrollFancodeRight', 'fancodeMatchesGrid');
+      wireScrollArrow('scrollSonylivLeft', 'scrollSonylivRight', 'sonylivMatchesGrid');
+      wireScrollArrow('scrollFootballLeft', 'scrollFootballRight', 'footballMatchesGrid');
+      wireScrollArrow('scrollWorldSportsLeft', 'scrollWorldSportsRight', 'worldSportsGrid');
       if (window.PerfController) {
         PerfController.init({ playerEl: elPlayer });
       }
@@ -4681,6 +4791,11 @@
           if (pEl) pEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }, { passive: true });
 
+        btn.addEventListener('mouseenter', function () {
+          if (document.documentElement.classList.contains('perf-streaming')) return;
+          if (window.IframePlayer && IframePlayer.preconnect) IframePlayer.preconnect(streamIframeUrl);
+        }, { passive: true });
+
         return btn;
       }
 
@@ -4769,238 +4884,6 @@
         });
         container.appendChild(btn);
       });
-    }
-
-    function renderWillowMatches(data) {
-      var gridEl = document.getElementById('willowMatchesGrid');
-      var secEl = document.getElementById('live-matches');
-      if (!gridEl) return;
-
-      var matches = Array.isArray(data) ? data : ((data && Array.isArray(data.Matches)) ? data.Matches : []);
-      if (matches.length === 0) {
-        if (secEl) secEl.style.display = 'none';
-        return;
-      }
-      if (secEl) secEl.style.display = '';
-
-      var liveMatches = [];
-      var upcomingMatches = [];
-      var endedMatches = [];
-      matches.forEach(function (m) {
-        if (!m) return;
-        var st = (m.status || '').toLowerCase();
-        if (st === 'live') liveMatches.push(m);
-        else if (st === 'ended') endedMatches.push(m);
-        else upcomingMatches.push(m);
-      });
-
-      var sortedMatches = liveMatches.concat(upcomingMatches).concat(endedMatches);
-      var frag = document.createDocumentFragment();
-
-      sortedMatches.forEach(function (m, mIdx) {
-        var statusRaw = (m.status || '').toLowerCase();
-        var isLive = statusRaw === 'live';
-        var isEnded = statusRaw === 'ended';
-        var card = document.createElement('div');
-        card.className = 'willow-card' + (isLive ? ' is-live' : (isEnded ? ' is-ended' : ' is-upcoming'));
-
-        var thumbWrap = document.createElement('div');
-        thumbWrap.className = 'willow-card-thumb-wrap';
-
-        function formatLogoUrl(url) {
-          if (!url) return '';
-          var s = String(url).replace(/^http:\/\//i, 'https://');
-          if (s.indexOf('api.sofascore.com') !== -1) {
-            s = s.replace('api.sofascore.com', 'img.sofascore.com').replace(/\/dark$/, '');
-          }
-          return s;
-        }
-
-        var ev = m.event || {};
-        var teamA = ev.teamA || '';
-        var teamB = ev.teamB || '';
-        var tournamentLogo = formatLogoUrl(ev.logo || m.logo);
-        var flagA = formatLogoUrl(ev.teamAFlag) || tournamentLogo || '/public/favicon.png';
-        var flagB = formatLogoUrl(ev.teamBFlag) || tournamentLogo || '/public/favicon.png';
-        var matchTitle = (teamA && teamB)
-          ? (teamA + ' vs ' + teamB + (ev.name ? ' (' + ev.name + ')' : (m.title ? ' (' + m.title + ')' : '')))
-          : (m.event_name || m.title || 'Cricket Match');
-
-        if (m.image) {
-          var img = document.createElement('img');
-          img.className = 'willow-card-thumb';
-          img.src = m.image;
-          img.alt = matchTitle;
-          img.loading = 'lazy';
-          img.onerror = function () {
-            this.style.display = 'none';
-          };
-          thumbWrap.appendChild(img);
-        } else {
-          var matchupDiv = document.createElement('div');
-          matchupDiv.style.cssText = 'display:flex;align-items:center;justify-content:center;height:100%;gap:16px;background:#000000;padding:16px;position:relative;';
-
-          var tourHtml = '';
-          if (tournamentLogo) {
-            tourHtml = '<div style="position:absolute;top:10px;left:10px;z-index:2;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,0.8);padding:3px 9px 3px 6px;border-radius:999px;border:1px solid rgba(255,255,255,0.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)">' +
-              '<img src="' + tournamentLogo + '" alt="" style="width:16px;height:16px;object-fit:contain;border-radius:50%" referrerpolicy="no-referrer" onerror="this.parentElement.style.display=\'none\'">' +
-              '<span style="font-size:10px;font-weight:700;color:var(--text-1);max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (ev.name || m.title || 'Cricket') + '</span>' +
-            '</div>';
-          }
-
-          matchupDiv.innerHTML = tourHtml +
-            '<div style="display:flex;flex-direction:column;align-items:center;gap:6px;min-width:64px;text-align:center">' +
-              '<img src="' + flagA + '" style="width:48px;height:48px;object-fit:contain;border-radius:50%;background:rgba(255,255,255,0.06);padding:3px;border:1px solid rgba(255,255,255,0.15);box-shadow:0 4px 14px rgba(0,0,0,0.5)" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=\'/public/favicon.png\'">' +
-              '<span style="font-size:12px;font-weight:700;color:var(--text-1);max-width:85px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (teamA || 'Team 1') + '</span>' +
-            '</div>' +
-            '<span style="font-size:12px;font-weight:800;color:#60a5fa;letter-spacing:1px;background:rgba(59,130,246,0.12);padding:4px 8px;border-radius:6px;border:1px solid rgba(59,130,246,0.25)">VS</span>' +
-            '<div style="display:flex;flex-direction:column;align-items:center;gap:6px;min-width:64px;text-align:center">' +
-              '<img src="' + flagB + '" style="width:48px;height:48px;object-fit:contain;border-radius:50%;background:rgba(255,255,255,0.06);padding:3px;border:1px solid rgba(255,255,255,0.15);box-shadow:0 4px 14px rgba(0,0,0,0.5)" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=\'/public/favicon.png\'">' +
-              '<span style="font-size:12px;font-weight:700;color:var(--text-1);max-width:85px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (teamB || 'Team 2') + '</span>' +
-            '</div>';
-          thumbWrap.appendChild(matchupDiv);
-        }
-
-        var badge = document.createElement('div');
-        badge.className = 'willow-card-badge ' + (isLive ? 'is-live' : (isEnded ? 'is-ended' : 'is-upcoming'));
-        badge.innerHTML = isLive
-          ? '<span class="live-dot" style="background:#fff;box-shadow:none"></span> LIVE'
-          : (isEnded ? 'ENDED' : 'UPCOMING');
-        thumbWrap.appendChild(badge);
-
-        var timeStr = m.time || '';
-        if (!timeStr && ev.startTimeIST) {
-          var tParts = ev.startTimeIST.split(' ');
-          timeStr = (tParts.length >= 3) ? (tParts[1].replace(/:\d{2}$/, '') + ' ' + tParts[2]) : ev.startTimeIST;
-        }
-        if (timeStr) {
-          var timeEl = document.createElement('div');
-          timeEl.className = 'willow-card-time';
-          timeEl.textContent = timeStr;
-          thumbWrap.appendChild(timeEl);
-        }
-
-        card.appendChild(thumbWrap);
-
-        var body = document.createElement('div');
-        body.className = 'willow-card-body';
-
-        var titleRow = document.createElement('div');
-        titleRow.style.cssText = 'display:flex;align-items:flex-start;gap:10px;';
-
-        var cardLogo = tournamentLogo || flagA;
-        if (cardLogo && cardLogo !== 'favicon.png' && cardLogo !== '/public/favicon.png') {
-          var logoImg = document.createElement('img');
-          logoImg.src = cardLogo;
-          logoImg.alt = '';
-          logoImg.style.cssText = 'width:24px;height:24px;object-fit:contain;border-radius:6px;background:rgba(255,255,255,0.06);padding:2px;border:1px solid rgba(255,255,255,0.12);flex-shrink:0;margin-top:1px;';
-          logoImg.setAttribute('referrerpolicy', 'no-referrer');
-          logoImg.onerror = function () { this.style.display = 'none'; };
-          titleRow.appendChild(logoImg);
-        }
-
-        var title = document.createElement('div');
-        title.className = 'willow-card-title';
-        title.textContent = matchTitle;
-        titleRow.appendChild(title);
-        body.appendChild(titleRow);
-
-        var servers = [];
-        var drmKey = m.drm_key || m.key || m.drmKey || '';
-        var rawServers = m.CnpTV || m.streams || m.servers || m.links || {};
-
-        function addServer(sLabel, url, sKey, sIdx, sKeyVal) {
-          if (!url || typeof url !== 'string') return;
-          var mId = (m.id !== undefined && m.id !== null) ? m.id : mIdx;
-          var streamId = 'willow_m_' + mId + '_' + sIdx;
-          var keyVal = sKeyVal || drmKey;
-          var streamIframeUrl = '/cricket/willow.html?id=' + encodeURIComponent(mId) +
-            '&s=' + (sIdx + 1) +
-            '&mpd=' + encodeURIComponent(url) +
-            (keyVal ? ('&key=' + encodeURIComponent(keyVal)) : '') +
-            '&title=' + encodeURIComponent(matchTitle);
-
-          var chObj = {
-            id: streamId,
-            name: matchTitle + ' (' + sLabel + ')',
-            type: 'iframe',
-            iframeSrc: streamIframeUrl,
-            category: 'Cricket Matches'
-          };
-
-          ALLOWED.add(streamId);
-          META[streamId] = {
-            name: matchTitle,
-            sub: sLabel + ' · Live Match',
-            logo: (tournamentLogo && tournamentLogo !== 'favicon.png' && tournamentLogo !== '/public/favicon.png') ? tournamentLogo : flagA
-          };
-
-          willowStreams[streamId] = chObj;
-
-          servers.push({
-            key: sKey,
-            label: sLabel,
-            tag: (url.indexOf('.mpd') !== -1 ? 'DASH' : (url.indexOf('.m3u8') !== -1 ? 'HLS' : 'HD')) + (keyVal ? ' • DRM' : ''),
-            url: url,
-            streamId: streamId,
-            chObj: chObj
-          });
-        }
-
-        if (Array.isArray(m.dashStreams) && m.dashStreams.length > 0) {
-          m.dashStreams.forEach(function (s, sIdx) {
-            var url = s.url || s.manifest || s.stream || s.src;
-            var sLabel = s.title || s.name || ('Server ' + (sIdx + 1));
-            addServer(sLabel, url, 'server' + (sIdx + 1), sIdx, s.key || '');
-          });
-        } else if (Array.isArray(rawServers)) {
-          rawServers.forEach(function (s, sIdx) {
-            var url = (typeof s === 'string') ? s : (s && (s.url || s.manifest || s.stream || s.src));
-            var sLabel = (s && s.name) ? s.name : ('Server ' + (sIdx + 1));
-            addServer(sLabel, url, 'server' + (sIdx + 1), sIdx, (s && s.key) ? s.key : '');
-          });
-        } else if (typeof rawServers === 'object' && rawServers !== null) {
-          var sKeys = Object.keys(rawServers);
-          sKeys.forEach(function (k, sIdx) {
-            var url = rawServers[k];
-            var sLabel = 'Server ' + (sIdx + 1);
-            if (k.indexOf('cloudfront') !== -1) sLabel += ' (CF)';
-            else if (k.indexOf('fastly') !== -1) sLabel += ' (Fastly)';
-            else if (k.indexOf('amazon') !== -1) sLabel += ' (AWS)';
-            else if (k.indexOf('akamai') !== -1) sLabel += ' (Akamai)';
-            addServer(sLabel, url, k, sIdx, '');
-          });
-        }
-        m._servers = servers;
-
-        var footer = document.createElement('div');
-        footer.className = 'willow-card-footer';
-        if (isLive && servers.length > 0) {
-          footer.innerHTML = '<span class="willow-card-servers-count"><span class="live-dot" style="background:#22d3a0;box-shadow:none"></span> ' + servers.length + ' Live Server' + (servers.length > 1 ? 's' : '') + '</span><span class="willow-card-play-tag"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg> Watch</span>';
-        } else {
-          footer.innerHTML = '<span class="willow-card-servers-count">' + (isEnded ? 'Match Ended' : 'Starts at scheduled time') + '</span>';
-        }
-        body.appendChild(footer);
-
-        if (isLive && servers.length > 0) {
-          card.addEventListener('click', function () {
-            var allCards = document.querySelectorAll('.willow-card');
-            for (var c = 0; c < allCards.length; c++) allCards[c].classList.remove('is-selected');
-            card.classList.add('is-selected');
-
-            renderWillowServerStrip(m, 0);
-            switchChannel(servers[0].streamId);
-            var pEl = document.getElementById('player');
-            if (pEl) pEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          });
-        }
-
-        card.appendChild(body);
-        frag.appendChild(card);
-      });
-
-      gridEl.innerHTML = '';
-      gridEl.appendChild(frag);
     }
 
     function renderSportsCardCarousel(data, opts) {
@@ -5278,27 +5161,27 @@
       gridEl.appendChild(frag);
     }
 
-    function renderWorldSports(data) {
+    function renderCricketMatches(data) {
       renderSportsCardCarousel(data, {
-        gridId: 'worldSportsGrid',
-        sectionId: 'world-sports',
-        dividerId: 'worldSportsDivider',
-        streamPrefix: 'world_m_',
-        idPrefix: 'ws',
-        category: 'World Sports',
-        emptyText: 'No live world sports matches scheduled right now. Check back soon for upcoming tournaments!'
+        gridId: 'cricketMatchesGrid',
+        sectionId: 'cricket-matches',
+        dividerId: 'cricketDivider',
+        streamPrefix: 'cricket_m_',
+        idPrefix: 'ck',
+        category: 'Cricket',
+        emptyText: 'No live cricket matches scheduled right now.'
       });
     }
 
-    function renderFootballMatches(data) {
+    function renderWillowMatches(data) {
       renderSportsCardCarousel(data, {
-        gridId: 'footballMatchesGrid',
-        sectionId: 'football-matches',
-        dividerId: 'footballDivider',
-        streamPrefix: 'football_m_',
-        idPrefix: 'fb',
-        category: 'Football',
-        emptyText: 'No live football matches scheduled right now. Check back soon for upcoming tournaments!'
+        gridId: 'willowMatchesGrid',
+        sectionId: 'live-matches',
+        dividerId: 'willowDivider',
+        streamPrefix: 'willow_m_',
+        idPrefix: 'wl',
+        category: 'Willow Cricket',
+        emptyText: 'No live Willow matches scheduled right now.'
       });
     }
 
@@ -5310,7 +5193,43 @@
         streamPrefix: 'fancode_m_',
         idPrefix: 'fc',
         category: 'FanCode',
-        emptyText: 'No live FanCode matches scheduled right now. Check back soon for upcoming streams!'
+        emptyText: 'No live FanCode matches scheduled right now.'
+      });
+    }
+
+    function renderSonylivMatches(data) {
+      renderSportsCardCarousel(data, {
+        gridId: 'sonylivMatchesGrid',
+        sectionId: 'sonyliv-matches',
+        dividerId: 'sonylivDivider',
+        streamPrefix: 'sonyliv_m_',
+        idPrefix: 'sl',
+        category: 'Sony LIV',
+        emptyText: 'No live Sony LIV matches scheduled right now.'
+      });
+    }
+
+    function renderFootballMatches(data) {
+      renderSportsCardCarousel(data, {
+        gridId: 'footballMatchesGrid',
+        sectionId: 'football-matches',
+        dividerId: 'footballDivider',
+        streamPrefix: 'football_m_',
+        idPrefix: 'fb',
+        category: 'Football',
+        emptyText: 'No live football matches scheduled right now.'
+      });
+    }
+
+    function renderWorldSports(data) {
+      renderSportsCardCarousel(data, {
+        gridId: 'worldSportsGrid',
+        sectionId: 'world-sports',
+        dividerId: 'worldSportsDivider',
+        streamPrefix: 'world_m_',
+        idPrefix: 'ws',
+        category: 'World Sports',
+        emptyText: 'No live world sports matches scheduled right now. Check back soon!'
       });
     }
 
@@ -5323,18 +5242,38 @@
       });
     }
 
+    if (window._cricketJsonFetch) {
+      window._cricketJsonFetch.then(renderCricketMatches).catch(function () {
+        var el = document.getElementById('cricket-matches');
+        if (el) el.style.display = 'none';
+        var d = document.getElementById('cricketDivider');
+        if (d) d.style.display = 'none';
+      });
+    }
+
     if (window._willowJsonFetch) {
       window._willowJsonFetch.then(renderWillowMatches).catch(function () {
         var el = document.getElementById('live-matches');
         if (el) el.style.display = 'none';
+        var d = document.getElementById('willowDivider');
+        if (d) d.style.display = 'none';
       });
     }
 
-    if (window._worldSportsJsonFetch) {
-      window._worldSportsJsonFetch.then(renderWorldSports).catch(function () {
-        var el = document.getElementById('world-sports');
+    if (window._fancodeJsonFetch) {
+      window._fancodeJsonFetch.then(renderFancodeMatches).catch(function () {
+        var el = document.getElementById('fancode-matches');
         if (el) el.style.display = 'none';
-        var d = document.getElementById('worldSportsDivider');
+        var d = document.getElementById('fancodeDivider');
+        if (d) d.style.display = 'none';
+      });
+    }
+
+    if (window._sonylivJsonFetch) {
+      window._sonylivJsonFetch.then(renderSonylivMatches).catch(function () {
+        var el = document.getElementById('sonyliv-matches');
+        if (el) el.style.display = 'none';
+        var d = document.getElementById('sonylivDivider');
         if (d) d.style.display = 'none';
       });
     }
@@ -5348,11 +5287,11 @@
       });
     }
 
-    if (window._fancodeJsonFetch) {
-      window._fancodeJsonFetch.then(renderFancodeMatches).catch(function () {
-        var el = document.getElementById('fancode-matches');
+    if (window._worldSportsJsonFetch) {
+      window._worldSportsJsonFetch.then(renderWorldSports).catch(function () {
+        var el = document.getElementById('world-sports');
         if (el) el.style.display = 'none';
-        var d = document.getElementById('fancodeDivider');
+        var d = document.getElementById('worldSportsDivider');
         if (d) d.style.display = 'none';
       });
     }
