@@ -1,0 +1,282 @@
+
+.page-willow {
+  --ks-size:78px;
+  --ks-speed:1.15s;
+  --ks-color:#147cf5;
+  --ks-stroke:8
+}
+
+.page-willow *,
+.page-willow *::before,
+.page-willow *::after {margin:0;padding:0;box-sizing:border-box}
+
+html.page-willow-body-html,
+body.page-willow-body {
+  width:100%;height:100%;background:#0a0a0a;overflow:hidden;
+  font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none
+}
+
+.page-willow #overlay {
+  position:fixed;inset:0;background:#0a0a0a;z-index:9999;
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:0
+}
+
+.page-willow #overlay svg {
+  width:var(--ks-size);height:var(--ks-size);
+  animation:ks-spin var(--ks-speed) linear infinite;
+  pointer-events:none;display:block;overflow:visible
+}
+
+@keyframes ks-spin {to{transform:rotate(360deg)}}
+
+@keyframes ks-fade {0%,100%{opacity:1}50%{opacity:.18}}
+
+@media(prefers-reduced-motion:reduce) {
+
+  .page-willow #overlay svg {animation:ks-fade calc(var(--ks-speed) * 2) ease-in-out infinite}
+
+}
+
+.page-willow #overlay p {
+  color:#686868;font-size:11px;letter-spacing:.8px;
+  text-align:center;padding:0 24px;font-weight:400;
+  text-transform:uppercase
+}
+
+.page-willow #pc {
+  position:fixed;inset:0;background:#000;display:flex;
+  align-items:center;justify-content:center;touch-action:manipulation
+}
+
+.page-willow #pc,
+.page-willow .shaka-video-container,
+.page-willow .shaka-controls-container,
+.page-willow video {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.page-willow #brightness-dimmer {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity .05s linear;
+}
+
+.page-willow video {width:100%;height:100%;object-fit:contain;background:#000}
+
+.page-willow video.mode-fill {object-fit:fill}
+
+.page-willow video.mode-cover {object-fit:cover}
+
+
+/* Hotstar-style Gesture Indicators */
+.page-willow .gesture-overlay {position:absolute;inset:0;pointer-events:none;z-index:9998;overflow:hidden}
+
+.page-willow .gesture-pill {
+  position:absolute;top:50%;transform:translateY(-50%) scale(0.92);
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  width:46px;height:180px;padding:14px 8px;
+  background:rgba(12,12,15,.82);border:1px solid rgba(255,255,255,.14);
+  border-radius:26px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  box-shadow:0 8px 32px rgba(0,0,0,.6);color:#fff;
+  pointer-events:none;opacity:0;
+  transition:opacity .2s ease,transform .2s cubic-bezier(.16,1,.3,1)
+}
+
+.page-willow .gesture-pill.show {opacity:1;transform:translateY(-50%) scale(1)}
+
+.page-willow .gesture-pill.left {left:28px}
+
+.page-willow .gesture-pill.right {right:28px}
+
+.page-willow .gesture-icon {width:22px;height:22px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0}
+
+.page-willow .gesture-bar-track {position:relative;width:5px;flex:1;margin:10px 0;background:rgba(255,255,255,.2);border-radius:999px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+
+.page-willow .gesture-bar-fill {width:100%;height:100%;background:#147cf5;border-radius:999px;transition:height .05s linear}
+
+.page-willow .gesture-text {font-size:11px;font-weight:700;letter-spacing:.3px;color:#fff;font-variant-numeric:tabular-nums;flex-shrink:0;text-align:center}
+
+@media(max-width:480px) {
+
+  .page-willow .gesture-pill {width:40px;height:156px;padding:12px 6px;border-radius:22px}
+
+  .page-willow .gesture-pill.left {left:14px}
+
+  .page-willow .gesture-pill.right {right:14px}
+
+  .page-willow .gesture-icon {width:18px;height:18px}
+
+  .page-willow .gesture-text {font-size:10px}
+
+}
+
+.page-willow #status {
+  position:fixed;
+  bottom:calc(66px + env(safe-area-inset-bottom,0px));
+  left:12px;right:auto;top:auto;
+  transform:translateY(6px);
+  z-index:9997;
+  display:flex;align-items:center;gap:7px;
+  padding:0 14px 0 10px;
+  height:26px;min-width:156px;max-width:272px;
+  overflow:hidden;white-space:nowrap;
+  background:linear-gradient(160deg,rgba(9,9,11,.94) 0%,rgba(15,15,18,.90) 100%);
+  border:1px solid rgba(255,255,255,.09);
+  border-top:1px solid rgba(255,255,255,.13);
+  border-radius:4px;
+  box-shadow:0 2px 16px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.05);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  font-size:9px;font-weight:700;letter-spacing:1.1px;
+  text-transform:uppercase;font-variant-numeric:tabular-nums;
+  pointer-events:none;opacity:0;
+  transition:opacity .22s ease,transform .22s ease
+}
+
+.page-willow #status.show {opacity:1;transform:translateY(0)}
+
+.page-willow .st-dot {width:5px;height:5px;border-radius:50%;flex-shrink:0;display:inline-block}
+
+.page-willow #status.ok {color:#9ca0a8}
+
+.page-willow #status.ok   .st-dot {background:#60a5fa}
+
+.page-willow #status.live {color:#c4c8ce}
+
+.page-willow #status.live .st-dot {background:#22d3a0;animation:dot-pulse 2s ease-in-out infinite}
+
+.page-willow #status.warn {color:#f2c94c}
+
+.page-willow #status.warn .st-dot {background:#fb923c;animation:dot-pulse 1s ease-in-out infinite}
+
+.page-willow #status.err {color:#fca5a5}
+
+.page-willow #status.err  .st-dot {background:#f87171}
+
+@keyframes dot-pulse {
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:.28;transform:scale(.52)}
+}
+
+
+/* Channel Switcher Header Overlay */
+.page-willow #ch-strip {
+  position:fixed;
+  top:max(12px, env(safe-area-inset-top, 12px));
+  left:50%;
+  transform:translateX(-50%);
+  z-index:9996;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 6px;
+  background:rgba(12,12,14,0.78);
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:9999px;
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  box-shadow:0 4px 20px rgba(0,0,0,0.5);
+  transition:opacity 0.25s ease, transform 0.25s ease;
+  user-select:none;
+}
+
+.page-willow .ch-tab {
+  padding:6px 14px;
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:0.3px;
+  color:#94a3b8;
+  background:transparent;
+  border:1px solid transparent;
+  border-radius:9999px;
+  cursor:pointer;
+  transition:all 0.18s ease;
+  white-space:nowrap;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  -webkit-tap-highlight-color:transparent;
+}
+
+.page-willow .ch-tab:hover {
+  color:#f8fafc;
+  background:rgba(255,255,255,0.06);
+}
+
+.page-willow .ch-tab.active {
+  color:#fff;
+  background:rgba(255,255,255,0.14);
+  border-color:rgba(255,255,255,0.24);
+  box-shadow:0 1px 6px rgba(0,0,0,0.3);
+}
+
+.page-willow .ch-tab-dot {
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:#22d3a0;
+  display:none;
+}
+
+.page-willow .ch-tab.active .ch-tab-dot {
+  display:inline-block;
+  animation:dot-pulse 2s ease-in-out infinite;
+}
+
+
+.page-willow .sp-btn {
+  background:transparent!important;border:none!important;
+  cursor:pointer!important;padding:0 8px!important;
+  opacity:.75;display:flex;align-items:center;justify-content:center;
+  height:100%;min-width:36px;
+  transition:opacity .15s,color .15s;
+  color:#fff!important;-webkit-tap-highlight-color:transparent
+}
+
+.page-willow .sp-btn:hover {opacity:1}
+
+.page-willow .sp-btn:active {opacity:1;transform:scale(.9)}
+
+.page-willow .sp-btn:focus-visible {outline:2px solid #38bdf8;outline-offset:2px;border-radius:6px}
+
+.page-willow .sp-btn.active {opacity:1;color:#38bdf8!important}
+
+.page-willow .sp-fit-btn {padding:0 7px!important;min-width:auto!important}
+
+.page-willow .fit-pill {
+  font-size:10px;font-weight:700;letter-spacing:.4px;
+  padding:3px 7px;border-radius:4px;line-height:1;
+  border:1.5px solid rgba(255,255,255,.28);
+  color:rgba(255,255,255,.8);
+  pointer-events:none;white-space:nowrap;
+  transition:border-color .2s,color .2s
+}
+
+.page-willow .sp-fit-btn:hover      .fit-pill {border-color:rgba(255,255,255,.55);color:#fff}
+
+.page-willow .sp-fit-btn.mode-fill  .fit-pill {border-color:#38bdf8;color:#38bdf8}
+
+.page-willow .sp-fit-btn.mode-cover .fit-pill {border-color:#a78bfa;color:#a78bfa}
+
+.page-willow .shaka-controls-container button {color:#fff!important}
+
+.page-willow .shaka-video-container {background-color:#000!important}
+
+@media(max-width:380px) {
+
+  .page-willow .fit-pill {font-size:9px;padding:2px 5px}
+
+  .page-willow .sp-btn {padding:0 5px!important}
+
+  .page-willow .ch-tab {padding:5px 10px;font-size:10px}
+
+}
+

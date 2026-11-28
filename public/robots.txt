@@ -1,6 +1,8 @@
-# PlayUp robots.txt - Free Live Cricket Streaming
-# Allow Google, Bing, and search engines to index public cricket pages
+# PlayUp robots.txt - Free Live Sports & Cricket Streaming
 User-agent: Googlebot
+Allow: /
+
+User-agent: Googlebot-Image
 Allow: /
 
 User-agent: Bingbot
@@ -35,4 +37,3 @@ User-agent: CCBot
 Disallow: /
 
 Sitemap: https://playupp.pages.dev/sitemap.xml
-Sitemap: https://playupp.pages.dev/public/sitemap.xml

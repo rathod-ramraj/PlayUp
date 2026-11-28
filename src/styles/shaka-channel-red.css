@@ -1,0 +1,95 @@
+
+    .page-shaka-red * {margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+    html.page-shaka-red-body-html,
+body.page-shaka-red-body {
+      width:100%;height:100%;background:#0a0a0a;overflow:hidden;
+      font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+      touch-action:manipulation;
+      -webkit-text-size-adjust:100%;
+    }
+
+    .page-shaka-red #player-container {
+      position:fixed;inset:0;width:100%;height:100%;background:#000;
+      display:flex;align-items:center;justify-content:center;
+      overflow:hidden;
+    }
+
+    .page-shaka-red .shaka-video-container {
+      position:absolute!important;inset:0!important;
+      width:100%!important;height:100%!important;
+      background-color:#000!important;
+    }
+
+    .page-shaka-red video {
+      width:100%!important;height:100%!important;
+      object-fit:contain;background:#000;
+    }
+
+    .page-shaka-red video.mode-fill {object-fit:fill!important}
+
+    .page-shaka-red video.mode-cover {object-fit:cover!important}
+
+
+    /* subtle status badge */
+    .page-shaka-red #status {
+      position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:9997;
+      display:flex;align-items:center;gap:7px;padding:6px 14px 6px 10px;
+      background:rgba(10,10,10,.88);border:1px solid rgba(255,255,255,.07);
+      font-size:11.5px;font-weight:500;letter-spacing:.2px;border-radius:24px;
+      pointer-events:none;opacity:0;transition:opacity .25s ease,transform .25s ease;
+      backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+      white-space:nowrap;box-shadow:0 2px 14px rgba(0,0,0,.45);
+      color:#c0c0c0;
+    }
+
+    .page-shaka-red #status.show {opacity:1;transform:translateY(0)}
+
+    .page-shaka-red .st-dot {width:7px;height:7px;border-radius:50%;flex-shrink:0;display:inline-block;background:#ff0000}
+
+    .page-shaka-red #status.live .st-dot {background:#ff0000;animation:dot-pulse 2s ease-in-out infinite}
+
+    .page-shaka-red #status.warn .st-dot {background:#fb923c;animation:dot-pulse 1s ease-in-out infinite}
+
+    .page-shaka-red #status.err .st-dot {background:#ff0000}
+
+    @keyframes dot-pulse {0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.55)}}
+
+
+    /* custom fit button */
+    .page-shaka-red .sp-fit-btn {
+      background:transparent!important;border:none!important;cursor:pointer!important;
+      padding:0 7px!important;min-width:32px!important;opacity:.75;
+      display:flex;align-items:center;justify-content:center;height:100%;
+      transition:opacity .15s;color:#fff!important;touch-action:manipulation;
+    }
+
+    .page-shaka-red .sp-fit-btn:hover {opacity:1}
+
+    .page-shaka-red .fit-pill {
+      font-size:10px;font-weight:700;letter-spacing:.4px;padding:3px 7px;
+      border-radius:4px;line-height:1;border:1.5px solid rgba(255,255,255,.28);
+      color:rgba(255,255,255,.8);pointer-events:none;white-space:nowrap;
+      transition:border-color .2s,color .2s;
+    }
+
+    .page-shaka-red .sp-fit-btn:hover .fit-pill {border-color:rgba(255,255,255,.55);color:#fff}
+
+    .page-shaka-red .sp-fit-btn.mode-fill .fit-pill {border-color:#ff0000;color:#ff0000}
+
+    .page-shaka-red .sp-fit-btn.mode-cover .fit-pill {border-color:#ff0000;color:#ff0000}
+
+    .page-shaka-red .shaka-controls-container button {color:#fff!important}
+
+    .page-shaka-red .shaka-controls-button-panel > * { touch-action:manipulation }
+
+
+    @media(max-width:380px) {
+
+      .page-shaka-red .fit-pill {font-size:9px;padding:2px 5px}
+
+      .page-shaka-red .sp-fit-btn {min-width:28px!important;padding:0 4px!important}
+
+    }
+
+  

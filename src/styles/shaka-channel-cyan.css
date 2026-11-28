@@ -1,0 +1,54 @@
+
+    .page-shaka-cyan * {margin:0;padding:0;box-sizing:border-box}
+
+    html.page-shaka-cyan-body-html,
+body.page-shaka-cyan-body {width:100%;height:100%;background:#0a0a0a;overflow:hidden;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+
+    .page-shaka-cyan #player-container {position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center}
+
+    .page-shaka-cyan video {width:100%;height:100%;object-fit:contain;background:#000}
+
+    .page-shaka-cyan #status {
+      position:fixed;top:max(16px,env(safe-area-inset-top));right:16px;z-index:9997;
+      display:flex;align-items:center;gap:7px;padding:6px 15px 6px 11px;
+      background:rgba(10,10,10,.88);border:1px solid rgba(255,255,255,.07);
+      font-size:11.5px;font-weight:500;letter-spacing:.2px;border-radius:24px;
+      pointer-events:none;opacity:0;transition:opacity .25s ease,transform .25s ease;
+      backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+      white-space:nowrap;box-shadow:0 2px 14px rgba(0,0,0,.45);
+      color:#c0c0c0;
+    }
+
+    .page-shaka-cyan #status.show {opacity:1;transform:translateY(0)}
+
+    .page-shaka-cyan .st-dot {width:7px;height:7px;border-radius:50%;flex-shrink:0;display:inline-block;background:#60a5fa}
+
+    .page-shaka-cyan #status.live .st-dot {background:#22d3a0;animation:dot-pulse 2s ease-in-out infinite}
+
+    .page-shaka-cyan #status.warn .st-dot {background:#fb923c;animation:dot-pulse 1s ease-in-out infinite}
+
+    .page-shaka-cyan #status.err .st-dot {background:#f87171}
+
+    @keyframes dot-pulse {0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.55)}}
+
+    .page-shaka-cyan .sp-fit-btn {background:transparent!important;border:none!important;cursor:pointer!important;padding:0 7px!important;min-width:auto!important;opacity:.75;display:flex;align-items:center;justify-content:center;height:100%;transition:opacity .15s;color:#fff!important}
+
+    .page-shaka-cyan .sp-fit-btn:hover {opacity:1}
+
+    .page-shaka-cyan .fit-pill {font-size:10px;font-weight:700;letter-spacing:.4px;padding:3px 7px;border-radius:4px;line-height:1;border:1.5px solid rgba(255,255,255,.28);color:rgba(255,255,255,.8);pointer-events:none;white-space:nowrap;transition:border-color .2s,color .2s}
+
+    .page-shaka-cyan .sp-fit-btn:hover .fit-pill {border-color:rgba(255,255,255,.55);color:#fff}
+
+    .page-shaka-cyan .sp-fit-btn.mode-fill .fit-pill {border-color:#38bdf8;color:#38bdf8}
+
+    .page-shaka-cyan .sp-fit-btn.mode-cover .fit-pill {border-color:#a78bfa;color:#a78bfa}
+
+    .page-shaka-cyan .shaka-controls-container button {color:#fff!important}
+
+    .page-shaka-cyan .shaka-video-container {background-color:#000!important}
+
+    @media(max-width:380px) {
+.page-shaka-cyan .fit-pill {font-size:9px;padding:2px 5px}
+}
+
+  

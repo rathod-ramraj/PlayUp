@@ -1,13 +1,13 @@
 {
-  "name": "PlayUp - Free Live Cricket & TV",
+  "name": "PlayUp - Free Live Sports & Cricket HD",
   "short_name": "PlayUp",
-  "description": "Watch free high-definition live cricket matches, sports, and TV channels with multiple server fallbacks.",
+  "description": "Watch free high-definition live cricket matches, football, and HD sports TV channels with multiple server fallbacks.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#121019",
-  "theme_color": "#121019",
+  "background_color": "#0a0c10",
+  "theme_color": "#0a0c10",
   "icons": [
     {
       "src": "/public/icon-192.png",
