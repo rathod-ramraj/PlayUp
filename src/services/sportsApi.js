@@ -295,7 +295,8 @@ export function parseCarouselMatch(m, opts, mIdx, allowNonLiveStreams = false) {
     if (cleanUrl.startsWith('//')) cleanUrl = `https:${cleanUrl}`;
     else if (cleanUrl.startsWith('/')) cleanUrl = `https://allrounderlive.in${cleanUrl}`;
 
-    const streamId = `${opts.streamPrefix}${mId}_${sIdx}`;
+    const uniqueIdx = servers.length;
+    const streamId = `${opts.streamPrefix}${mId}_${uniqueIdx}`;
     const keyVal = sKeyVal || drmKey;
     const isMpd = cleanUrl.includes('.mpd');
     const isM3u8 = cleanUrl.includes('.m3u8');
@@ -309,7 +310,7 @@ export function parseCarouselMatch(m, opts, mIdx, allowNonLiveStreams = false) {
             }&title=${encodeURIComponent(matchTitle)}`
           : cleanUrl;
     } else if (isMpd || keyVal) {
-      streamIframeUrl = `/cricket/willow.html?id=${encodeURIComponent(mId)}&s=${sIdx + 1}&mpd=${encodeURIComponent(
+      streamIframeUrl = `/cricket/willow.html?id=${encodeURIComponent(mId)}&s=${uniqueIdx + 1}&mpd=${encodeURIComponent(
         cleanUrl
       )}${keyVal ? `&key=${encodeURIComponent(keyVal)}` : ''}&title=${encodeURIComponent(matchTitle)}`;
     } else {

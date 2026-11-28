@@ -12,6 +12,7 @@ import path from 'node:path';
 function playupCompatPlugin() {
   const spaHtmlRoutes = new Set([
     '/matches.html',
+    '/playup.html',
     '/cricket/playup.html',
     '/cricket/willow.html',
     '/cricket/sports.html',

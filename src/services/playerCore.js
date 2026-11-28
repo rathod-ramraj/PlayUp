@@ -379,66 +379,48 @@ export const IframePlayer = {
   },
   mount(src, ctx) {
     if (!src || !ctx || !ctx.container) return null;
-    IframePlayer.suspendAll();
+    IframePlayer.detachFrom(ctx.container);
     if (ctx.onBeforeLoad) ctx.onBeforeLoad();
     IframePlayer.preconnect(src);
     removePoster(ctx.container);
 
-    let entry = iframePool[src];
-    if (!entry) {
-      entry = iframePool[src] = { iframe: createIframeElement(), loaded: false, mounted: false };
-    }
-
-    const iframe = entry.iframe;
-    if (iframe.parentNode === ensurePark()) {
-      ensurePark().removeChild(iframe);
-    }
-
+    const iframe = createIframeElement();
     iframe.style.display = 'block';
-    ctx.container.insertBefore(iframe, ctx.bufOverlay || null);
-    entry.mounted = true;
-
-    PerfController.setIframeActive(true);
-
-    if (entry.loaded && iframe.src === src) {
-      ctx.hideBuffer?.();
-      ctx.onFragBuffered?.();
-      return iframe;
-    }
+    iframe.setAttribute('data-stream-src', src);
 
     if (!ctx.skipBuffer) ctx.showBuffer?.();
 
     const onReady = () => {
-      entry.loaded = true;
+      if (!iframe.parentNode || iframe.getAttribute('data-stream-src') !== src) return;
       ctx.hideBuffer?.();
       ctx.onFragBuffered?.();
       PerfController.onStreamStarted(ctx.container);
     };
 
-    if (!entry.loaded || iframe.getAttribute('data-stream-src') !== src) {
-      iframe.setAttribute('data-stream-src', src);
-      iframe.addEventListener('load', onReady, { once: true });
-      iframe.addEventListener(
-        'error',
-        () => {
-          entry.loaded = false;
-          ctx.onFatal?.(ctx.channel);
-        },
-        { once: true }
-      );
-      iframe.src = src;
-    } else {
-      onReady();
-    }
+    iframe.addEventListener('load', onReady, { once: true });
+    iframe.addEventListener(
+      'error',
+      () => {
+        if (!iframe.parentNode) return;
+        ctx.onFatal?.(ctx.channel);
+      },
+      { once: true }
+    );
+
+    ctx.container.insertBefore(iframe, ctx.bufOverlay || null);
+    PerfController.setIframeActive(true);
+    iframe.src = src;
 
     return iframe;
   },
   detachFrom(container) {
     if (!container) return;
     removePoster(container);
-    const iframe = container.querySelector('iframe.live-iframe');
-    if (iframe) IframePlayer.park(iframe);
-    else IframePlayer.suspendAll();
+    const iframes = container.querySelectorAll('iframe.live-iframe');
+    iframes.forEach((iframe) => {
+      stopIframeEl(iframe);
+      if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+    });
     const hasOther = container.querySelector('video');
     if (!hasOther) PerfController.setIframeActive(false);
   },
@@ -510,6 +492,7 @@ export function ensureHlsJs() {
 let hlsInstance = null;
 let videoEl = null;
 let bufferDebounce = null;
+let loadSeq = 0;
 const metrics = {
   streamStart: 0,
   manifestMs: null,
@@ -694,6 +677,7 @@ function isDirectM3u8Src(src) {
 
 export const LivePlayerCore = {
   destroy(elRatio) {
+    loadSeq++;
     if (bufferDebounce) {
       clearTimeout(bufferDebounce);
       bufferDebounce = null;
@@ -717,6 +701,7 @@ export const LivePlayerCore = {
   },
   async load(ch, ctx) {
     LivePlayerCore.destroy(ctx.container);
+    const mySeq = ++loadSeq;
     const src = ch.iframeSrc || '';
     const iframeOnly = ch.type === 'iframe';
     const isM3u8 = !iframeOnly && (ch.type === 'hls' || isDirectM3u8Src(src));
@@ -734,6 +719,7 @@ export const LivePlayerCore = {
 
     if (isM3u8) {
       const HlsLib = await ensureHlsJs();
+      if (mySeq !== loadSeq) return null;
       if (HlsLib && HlsLib.isSupported()) {
         ctx.showBuffer?.();
         const net = NetworkProfile.get();
@@ -748,6 +734,7 @@ export const LivePlayerCore = {
       }
     }
 
+    if (mySeq !== loadSeq) return null;
     ctx.channel = ch;
     IframePlayer.mount(src, ctx);
     return 'iframe';

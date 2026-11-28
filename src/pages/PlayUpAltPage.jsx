@@ -60,7 +60,7 @@ export default function PlayUpAltPage() {
     const servers = match.servers.map((s) => ({
       id: s.streamId,
       name: s.label,
-      iframeSrc: s.url,
+      iframeSrc: s.playUrl || s.url,
     }));
     setActiveMatch({ matchTitle: match.matchTitle, servers, key: matchKey });
     setErrorVisible(false);
@@ -226,6 +226,7 @@ export default function PlayUpAltPage() {
           <div id="player-container">
             {iframeSrc && (
               <iframe
+                key={iframeSrc}
                 src={iframeSrc}
                 width="600"
                 height="400"

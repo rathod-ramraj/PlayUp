@@ -45,6 +45,14 @@
       color: var(--text-1);
     }
 
+    body.page-matches-body #root,
+    .page-matches {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
 
     /* ─── BG GRID (from cricket/playup.html) ─── */
     body.page-matches-body::before {

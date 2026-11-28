@@ -357,7 +357,8 @@ export default function MatchesPage() {
       video.removeEventListener('ended', onEnded);
       document.removeEventListener('fullscreenchange', updateFsExitBtn);
       document.removeEventListener('webkitfullscreenchange', updateFsExitBtn);
-      document.documentElement.classList.remove('is-fullscreen');
+      document.documentElement.classList.remove('is-fullscreen', 'perf-streaming', 'perf-iframe-active');
+      PerfController.setStreaming(false);
       try {
         uiRef.current?.destroy();
       } catch (_) {}

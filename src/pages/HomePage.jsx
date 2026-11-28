@@ -322,12 +322,12 @@ export default function HomePage() {
   );
 
   const armStallTimer = useCallback(
-    (id) => {
+    (id, timeoutMs = 12000) => {
       if (stallTimerRef.current) clearTimeout(stallTimerRef.current);
       stallTimerRef.current = setTimeout(() => {
         if (curIdRef.current !== id) return;
         retryChannel(id);
-      }, 5000);
+      }, timeoutMs);
     },
     [retryChannel]
   );
@@ -339,9 +339,9 @@ export default function HomePage() {
       setPhState((prev) => ({ ...prev, visible: false, showSpinner: true }));
       elRatio.classList.remove('is-iframe-active');
 
-      armStallTimer(ch.id);
-
       const iframeOnly = ch.type === 'iframe';
+      armStallTimer(ch.id, iframeOnly ? 12000 : 10000);
+
       LivePlayerCore.load(ch, {
         container: elRatio,
         lowLatency: lowLatRef.current,
@@ -349,7 +349,7 @@ export default function HomePage() {
         showBuffer: () => {},
         hideBuffer: () => {},
         onBeforeLoad: () => {
-          armStallTimer(ch.id);
+          armStallTimer(ch.id, iframeOnly ? 12000 : 10000);
         },
         onFragBuffered: () => {
           if (stallTimerRef.current) clearTimeout(stallTimerRef.current);
@@ -495,8 +495,9 @@ export default function HomePage() {
       if (stallTimerRef.current) clearTimeout(stallTimerRef.current);
       if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-      document.documentElement.classList.remove('is-fullscreen', 'player-mobile-fs');
+      document.documentElement.classList.remove('is-fullscreen', 'player-mobile-fs', 'perf-streaming', 'perf-iframe-active');
       document.body.style.overflow = '';
+      PerfController.setStreaming(false);
       if (playerRatioRef.current) LivePlayerCore.destroy(playerRatioRef.current);
     };
   }, [exitMobilePlayerFs]);

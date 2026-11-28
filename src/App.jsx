@@ -18,6 +18,8 @@ export default function App() {
 
         <Route path="/cricket/playup" element={<PlayUpAltPage />} />
         <Route path="/cricket/playup.html" element={<PlayUpAltPage />} />
+        <Route path="/playup" element={<PlayUpAltPage />} />
+        <Route path="/playup.html" element={<PlayUpAltPage />} />
 
         <Route path="/cricket/willow" element={<WillowPage />} />
         <Route path="/cricket/willow.html" element={<WillowPage />} />

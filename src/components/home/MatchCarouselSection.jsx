@@ -27,7 +27,7 @@ export default function MatchCarouselSection({
             streamPrefix: config.streamPrefix,
             idPrefix: config.idPrefix,
             playupMode: variant === 'playup',
-            fallbackLogo: variant === 'playup' ? '../public/favicon.png' : '/public/favicon.png',
+            fallbackLogo: '/public/favicon.png',
           },
           idx,
           variant === 'playup'
