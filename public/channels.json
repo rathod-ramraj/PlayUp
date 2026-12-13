@@ -1,9 +1,9 @@
 {
   "channels": [
     {
-      "id": "sonyeng",
-      "name": "Sony Liv English",
-      "subtitle": "Sony Liv English",
+      "id": "allrounderliveembed",
+      "name": "Main 1",
+      "subtitle": "Sports",
       "category": "Live Channel",
       "type": "iframe",
       "streamUrl": "https://allrounder3-0.pages.dev/eng",
