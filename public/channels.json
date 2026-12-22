@@ -55,6 +55,15 @@
       "active": true
     },
     {
+      "id":"sspeng2",
+      "name": "Star sports 2 HD Eng",
+      "subtitle":"Star sports 2 HD Eng",
+      "category":"Live Channel",
+      "type":"iframe",
+      "streamUrl":"https://playupp.pages.dev/cricket/sports.html?id=E2HD",
+      "active":true
+    },
+    {
       "id": "ssphindi",
       "name": "Star Sports HD Hindi",
       "subtitle": "Star Sports HD Hindi",
@@ -64,6 +73,15 @@
       "active": true
     },
     {
+      "id": "ssphindi2",
+      "name": "Star sports 2 HD Hin",
+      "subtitle":"Star sports 2 HD Hin",
+      "category":"Live Channel",
+      "type":"iframe",
+      "streamUrl":"https://playupp.pages.dev/cricket/sports.html?id=H2HD",
+      "active":true
+    },
+    {
       "id": "ssptelugu",
       "name": "Star Sports HD Telugu",
       "subtitle": "Star Sports HD",
@@ -71,6 +89,15 @@
       "type": "iframe",
       "streamUrl": "https://playupp.pages.dev/cricket/sports.html?id=TU1HD",
       "active": true
+    },
+    {
+      "id": "ssptelugu2",
+      "name": "Star sports 2 HD Tel",
+      "subtitle":"Star sports 2 HD Tel",
+      "category":"Live Channel",
+      "type":"iframe",
+      "streamUrl":"https://playupp.pages.dev/cricket/sports.html?id=TU2HD",
+      "active":true
     },
     {
       "id": "willowPlayup",
