@@ -1,6 +1,7 @@
-import { GlassButton } from '../liquid-glass';
+import { memo } from 'react';
+import { ResponsiveGlassButton as GlassButton } from '../common/ResponsiveGlass';
 
-export default function Hero({ onSmoothScroll }) {
+function Hero({ onSmoothScroll }) {
   return (
     <div className="hero-outer">
       <div className="hero anim-fade-up">
@@ -80,3 +81,5 @@ export default function Hero({ onSmoothScroll }) {
     </div>
   );
 }
+
+export default memo(Hero);

@@ -120,7 +120,13 @@ export const SPORTS_CAROUSEL_APIS = [
   },
 ];
 
-export const SPORTS_CHANNELS_API = 'https://sonujson-v6.pages.dev/Data/sports.json';
+export const SPORTS_CHANNELS_APIS = [
+  'https://allrounder2-0.pages.dev/api/sports.json',
+  'https://allrounder3-0.pages.dev/api/sports.json',
+  'https://sonujson-v6.pages.dev/Data/sports.json',
+];
+
+export const SPORTS_CHANNELS_API = SPORTS_CHANNELS_APIS[0];
 
 export function fetchWithTimeout(url, ms = 4500, options = {}) {
   return new Promise((resolve, reject) => {
@@ -224,10 +230,23 @@ export function fetchFeaturedCricketMatches() {
     );
 }
 
-export function fetchSportsChannelsList() {
-  return fetchWithTimeout(SPORTS_CHANNELS_API, 4000)
-    .then((r) => r.json())
-    .catch(() => null);
+export async function fetchSportsChannelsList() {
+  for (const endpoint of SPORTS_CHANNELS_APIS) {
+    try {
+      const res = await fetchWithTimeout(endpoint, 4000, {
+        cache: 'no-store',
+        headers: { Accept: 'application/json' },
+      });
+      if (!res.ok) continue;
+      const data = await res.json();
+      if (data && Array.isArray(data.channels) && data.channels.length > 0) {
+        return data;
+      }
+    } catch (_) {
+      // try next mirror endpoint
+    }
+  }
+  return null;
 }
 
 export function formatLogoUrl(url) {
@@ -556,4 +575,52 @@ export async function fetchHubMatches() {
     }
   }
   return null;
+}
+
+const LIVE_MATCH_SECTION_SELECTORS = [
+  '#live-matches',
+  '#cricket-matches',
+  '#fancode-matches',
+  '#sonyliv-matches',
+  '#football-matches',
+  '#world-sports',
+  '#liveMatchesSection',
+];
+
+/**
+ * Resolves a Home section selector to a visible DOM element, falling back
+ * across rendered match carousels when `#live-matches` is hidden/unmounted.
+ */
+export function resolveHomeSectionTarget(sel) {
+  if (typeof document === 'undefined' || !sel) return null;
+  if (typeof sel !== 'string') return sel;
+  const direct = document.querySelector(sel);
+  if (direct && direct.getClientRects().length > 0) return direct;
+  if (sel === '#live-matches') {
+    for (const candidateSel of LIVE_MATCH_SECTION_SELECTORS) {
+      const el = document.querySelector(candidateSel);
+      if (el && el.getClientRects().length > 0) return el;
+    }
+  }
+  return null;
+}
+
+/**
+ * Smoothly scrolls to a visible Home section or routes to `/matches` when
+ * no live-match carousels are mounted on Home.
+ */
+export function scrollToHomeSection(sel, fallbackNavigate) {
+  const target = resolveHomeSectionTarget(sel);
+  if (target) {
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (window.history && window.history.pushState && target.id) {
+      window.history.pushState(null, '', '#' + target.id);
+    }
+    return true;
+  }
+  if (sel === '#live-matches' && typeof fallbackNavigate === 'function') {
+    fallbackNavigate('/matches');
+    return true;
+  }
+  return false;
 }

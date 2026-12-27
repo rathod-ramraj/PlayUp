@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import SiteIntro from './components/common/TrailerIntro';
 import CricketEmbedPage from './pages/CricketEmbedPage';
 import HomePage from './pages/HomePage';
 import MatchesPage from './pages/MatchesPage';
@@ -9,6 +10,7 @@ import WillowPage from './pages/WillowPage';
 export default function App() {
   return (
     <BrowserRouter>
+      <SiteIntro />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/index.html" element={<HomePage />} />

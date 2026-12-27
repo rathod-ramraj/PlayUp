@@ -1,7 +1,10 @@
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { cleanChannelName, getMeta, isMatchChannel } from '../../services/channelsApi';
 import { IframePlayer } from '../../services/playerCore';
-import { GlassButton, GlassCard } from '../liquid-glass';
+import {
+  ResponsiveGlassButton as GlassButton,
+  ResponsiveGlassCard as GlassCard,
+} from '../common/ResponsiveGlass';
 
 function ChannelLinkIcon() {
   return (
@@ -23,7 +26,7 @@ function ChannelLinkIcon() {
   );
 }
 
-export default function ChannelsDirectory({
+function ChannelsDirectory({
   channels,
   metaMap,
   activeChannelId,
@@ -152,3 +155,5 @@ export default function ChannelsDirectory({
     </div>
   );
 }
+
+export default memo(ChannelsDirectory);

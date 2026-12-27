@@ -1,8 +1,8 @@
 'use strict';
 
-var CACHE = 'playup-v7';
+var CACHE = 'playup-v9';
 var HLS_CACHE = 'playup-hls-segments-v1';
-var PRECACHE = ['/', '/matches', '/public/manifest.json', '/public/icon-192.png', '/public/icon-512.png', '/public/favicon.png', '/public/favicon.ico', '/public/robots.txt', '/public/sitemap.xml'];
+var PRECACHE = ['/', '/matches', '/public/manifest.json', '/public/icon-192.png', '/public/icon-512.png', '/public/icon-192-maskable.png', '/public/icon-512-maskable.png', '/public/apple-touch-icon.png', '/public/favicon.png', '/public/favicon.ico', '/public/robots.txt', '/public/sitemap.xml'];
 
 function isHlsMediaUrl(url) {
   try {

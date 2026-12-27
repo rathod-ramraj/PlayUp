@@ -1,6 +1,7 @@
-import { GlassButton } from '../liquid-glass';
+import { memo } from 'react';
+import { ResponsiveGlassButton as GlassButton } from '../common/ResponsiveGlass';
 
-export default function GlassCtaSection({ onSmoothScroll }) {
+function GlassCtaSection({ onSmoothScroll }) {
   return (
     <div className="glass-wrap">
       <div className="glass-card">
@@ -59,3 +60,5 @@ export default function GlassCtaSection({ onSmoothScroll }) {
     </div>
   );
 }
+
+export default memo(GlassCtaSection);

@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { IframePlayer } from '../../services/playerCore';
-import { GlassButton } from '../liquid-glass';
+import { ResponsiveGlassButton as GlassButton } from '../common/ResponsiveGlass';
 
 function ChannelLinkIcon() {
   return (
@@ -22,7 +22,7 @@ function ChannelLinkIcon() {
   );
 }
 
-export default function StarSportsSection({ data, activeChannelId, onSelectSportsChannel }) {
+function StarSportsSection({ data, activeChannelId, onSelectSportsChannel }) {
   const [sortedChannels, setSortedChannels] = useState(null);
 
   useEffect(() => {
@@ -136,3 +136,5 @@ export default function StarSportsSection({ data, activeChannelId, onSelectSport
     </>
   );
 }
+
+export default memo(StarSportsSection);

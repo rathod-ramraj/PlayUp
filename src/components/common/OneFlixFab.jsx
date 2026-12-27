@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 
-export default function OneFlixFab() {
+function OneFlixFab() {
   const fabRef = useRef(null);
   const [compact, setCompact] = useState(false);
   const [imgSrc, setImgSrc] = useState('/public/oneflix-icon.png');
@@ -11,6 +11,10 @@ export default function OneFlixFab() {
     let morph = 0;
     let rafId = 0;
     let animating = false;
+    const reduced =
+      window.matchMedia &&
+      (window.matchMedia('(max-width: 768px)').matches ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
     const scrollTarget = () => {
       const y = window.scrollY || document.documentElement.scrollTop || 0;
@@ -21,8 +25,21 @@ export default function OneFlixFab() {
       if (fabRef.current) {
         fabRef.current.style.setProperty('--oneflix-morph', String(value));
       }
-      setCompact(value > 0.94);
+      const nextCompact = value > 0.94;
+      setCompact((prev) => (prev === nextCompact ? prev : nextCompact));
     };
+
+    if (reduced) {
+      const onScrollLite = () => {
+        const target = scrollTarget() > 0.5 ? 1 : 0;
+        applyMorph(target);
+      };
+      window.addEventListener('scroll', onScrollLite, { passive: true });
+      onScrollLite();
+      return () => {
+        window.removeEventListener('scroll', onScrollLite);
+      };
+    }
 
     const tick = () => {
       const target = scrollTarget();
@@ -77,3 +94,5 @@ export default function OneFlixFab() {
     </a>
   );
 }
+
+export default memo(OneFlixFab);

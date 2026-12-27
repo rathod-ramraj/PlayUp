@@ -5,6 +5,31 @@
   <script disable-devtool-auto src="https://cdn.jsdelivr.net/npm/disable-devtool@latest/disable-devtool.min.js" url="about:blank"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    try {
+      if (
+        window.self === window.top &&
+        !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) &&
+        sessionStorage.getItem('playup_site_intro_shown') !== '1'
+      ) {
+        document.documentElement.classList.add('intro-pending');
+        setTimeout(function () {
+          document.documentElement.classList.remove('intro-pending');
+        }, 4500);
+      }
+    } catch (_) {}
+  </script>
+  <style>
+    html.intro-pending,
+    html.intro-pending body {
+      background: #08080a !important;
+      overflow: hidden !important;
+    }
+    html.intro-pending #root > *:not(.site-intro-overlay) {
+      visibility: hidden !important;
+      opacity: 0 !important;
+    }
+  </style>
   <title>PlayUp | Live Sports — Watch Free Live Cricket &amp; Football HD</title>
   <meta name="description"
     content="Watch free live cricket, IPL, T20 World Cup, football, FanCode, Sony LIV, Willow, and Star Sports HD live channels online on PlayUp. Instant backup servers with zero signup.">
@@ -39,14 +64,14 @@
   <meta name="twitter:image" content="https://playupp.pages.dev/public/favicon.png">
 
   <!-- Favicon for Google Search & Browsers -->
-  <link rel="icon" type="image/x-icon" href="/public/favicon.ico?v=3">
-  <link rel="icon" type="image/png" sizes="48x48" href="/public/favicon.png?v=3">
-  <link rel="icon" type="image/png" sizes="192x192" href="/public/icon-192.png?v=3">
-  <link rel="icon" type="image/png" sizes="512x512" href="/public/icon-512.png?v=3">
-  <link rel="apple-touch-icon" sizes="180x180" href="/public/favicon.png?v=3">
-  <link rel="apple-touch-icon" sizes="192x192" href="/public/icon-192.png?v=3">
-  <link rel="apple-touch-icon" sizes="512x512" href="/public/icon-512.png?v=3">
-  <link rel="shortcut icon" href="/public/favicon.ico?v=3">
+  <link rel="icon" type="image/x-icon" href="/public/favicon.ico?v=5">
+  <link rel="icon" type="image/png" sizes="48x48" href="/public/favicon.png?v=5">
+  <link rel="icon" type="image/png" sizes="192x192" href="/public/icon-192.png?v=5">
+  <link rel="icon" type="image/png" sizes="512x512" href="/public/icon-512.png?v=5">
+  <link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png?v=5">
+  <link rel="apple-touch-icon" sizes="192x192" href="/public/icon-192-maskable.png?v=5">
+  <link rel="apple-touch-icon" sizes="512x512" href="/public/icon-512-maskable.png?v=5">
+  <link rel="shortcut icon" href="/public/favicon.ico?v=5">
   <link rel="manifest" href="/public/manifest.json">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">

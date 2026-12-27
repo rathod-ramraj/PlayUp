@@ -1,8 +1,12 @@
+import { useSearchParams } from 'react-router-dom';
 import SportsChannelPlayer from '../components/players/SportsChannelPlayer';
 import { usePageScope } from '../hooks/usePageScope';
 import { useSeo } from '../hooks/useSeo';
 
 export default function SportsPage() {
+  const [searchParams] = useSearchParams();
+  const chKey = searchParams.get('id') || 'directory';
+
   usePageScope('page-sports-body', 'Star Sports & Sony Sports HD Live Channels | PlayUp');
   useSeo({
     title: 'Star Sports & Sony Sports HD Live Channels | PlayUp',
@@ -12,7 +16,7 @@ export default function SportsPage() {
   });
   return (
     <div className="page-sports">
-      <SportsChannelPlayer />
+      <SportsChannelPlayer key={chKey} />
     </div>
   );
 }

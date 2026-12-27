@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import OneFlixBadge from '../common/OneFlixBadge';
 import PlayerLiveBadge from '../common/PlayerLiveBadge';
-import { GlassButton } from '../liquid-glass';
+import { ResponsiveGlassButton as GlassButton } from '../common/ResponsiveGlass';
 
-export default function LivePlayer({
+function LivePlayer({
   playerWrapRef,
   playerRatioRef,
   currentTitle,
@@ -19,6 +19,7 @@ export default function LivePlayer({
   onReload,
   onToggleFullscreen,
   onExitMobileFs,
+  onSmoothScroll,
 }) {
   const [logoSrc, setLogoSrc] = useState(null);
   const displayLogo = logoSrc || currentLogo || '/public/favicon.png';
@@ -246,7 +247,7 @@ export default function LivePlayer({
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
-              style={{ color: 'var(--highlight)', flexShrink: 0 }}
+              style={{ color: '#ffffff', flexShrink: 0 }}
               aria-hidden="true"
             >
               <circle cx="12" cy="12" r="10" />
@@ -260,6 +261,12 @@ export default function LivePlayer({
             website before blaming the player. The{' '}
             <a
               href="#live-matches"
+              onClick={(e) => {
+                if (onSmoothScroll) {
+                  e.preventDefault();
+                  onSmoothScroll('#live-matches');
+                }
+              }}
               style={{
                 color: 'var(--text-1)',
                 fontWeight: 600,
@@ -275,6 +282,12 @@ export default function LivePlayer({
             🤡 Channel not working? SWITCH IT! Can&apos;t find matches? SCROLL DOWN! The{' '}
             <a
               href="#live-matches"
+              onClick={(e) => {
+                if (onSmoothScroll) {
+                  e.preventDefault();
+                  onSmoothScroll('#live-matches');
+                }
+              }}
               style={{
                 color: 'var(--text-1)',
                 fontWeight: 600,
@@ -291,3 +304,5 @@ export default function LivePlayer({
     </div>
   );
 }
+
+export default memo(LivePlayer);

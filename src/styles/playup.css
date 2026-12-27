@@ -297,10 +297,11 @@
         }
 
 
-        @media (max-width: 440px) {
+        @media (max-width: 520px) {
 
             .page-playup .server-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
             }
 
         }
@@ -1029,6 +1030,81 @@
             .page-playup .willow-card {
                 flex: 0 0 min(86vw, 308px);
                 width: min(86vw, 308px);
+            }
+
+        }
+
+
+        @media (max-width: 768px) {
+
+            .page-playup .navbar {
+                background: rgba(18, 20, 26, 0.86);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+            }
+
+            .page-playup .card,
+            .page-playup .player-label,
+            .page-playup .modal-overlay,
+            .page-playup .willow-card,
+            .page-playup .willow-card-badge,
+            .page-playup .willow-card-time {
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+            }
+
+            .page-playup .card,
+            .page-playup .willow-card[data-glass-lite="card"] {
+                background: rgba(22, 24, 30, 0.88);
+                border: 1px solid rgba(255, 255, 255, 0.14);
+                box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+            }
+
+            .page-playup .modal-overlay {
+                background: rgba(0, 0, 0, 0.82);
+            }
+
+            .page-playup .modal-actions {
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .page-playup .modal-primary,
+            .page-playup .modal-secondary {
+                flex: 1 1 135px;
+                min-width: 0;
+                min-height: 42px;
+                padding: 10px 12px;
+                font-size: 13px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+            }
+
+            .page-playup .server-btn {
+                min-height: 40px;
+                padding: 8px 10px;
+                font-size: 12.5px;
+                gap: 6px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+        }
+
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .page-playup *,
+            .page-playup *::before,
+            .page-playup *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
             }
 
         }

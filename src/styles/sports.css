@@ -244,13 +244,23 @@ body.page-sports-body {
 
 @media(max-width:520px) {
 
-  .page-sports .channel-shell {padding-top:max(62px,env(safe-area-inset-top,0px));padding-right:24px;padding-left:24px}
+  .page-sports .channel-shell {padding-top:max(62px,env(safe-area-inset-top,0px));padding-right:16px;padding-left:16px}
 
-  .page-sports #ch-title {margin-top:38px}
+  .page-sports #ch-title {margin-top:32px}
 
-  .page-sports #ch-grid {grid-template-columns:1fr;gap:12px}
+  .page-sports #ch-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 
-  .page-sports .ch-card {min-height:112px}
+  .page-sports .ch-card {min-height:88px;padding:14px;gap:8px}
+
+  .page-sports .ch-card::after {right:12px;bottom:10px;font-size:18px}
+
+  .page-sports .ch-name {font-size:15px}
+
+}
+
+@media(max-width:340px) {
+
+  .page-sports #ch-grid {grid-template-columns:1fr}
 
 }
 

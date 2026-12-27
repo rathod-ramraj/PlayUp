@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import BgGrid from '../components/common/BgGrid';
 import DevtoolsBlockOverlay from '../components/common/DevtoolsBlockOverlay';
 import Footer from '../components/common/Footer';
@@ -31,6 +31,7 @@ import {
   fetchFeaturedCricketMatches,
   fetchSportsChannelsList,
   fetchSportsWithFallback,
+  scrollToHomeSection,
   SPORTS_CAROUSEL_APIS,
 } from '../services/sportsApi';
 
@@ -59,6 +60,7 @@ export default function HomePage() {
   });
   const dtOpen = useDevtoolsGuard(true);
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
 
   const playerWrapRef = useRef(null);
   const playerRatioRef = useRef(null);
@@ -116,14 +118,12 @@ export default function HomePage() {
     document.title = 'PlayUp | Live Sports — Watch Free Live Cricket & Football HD';
   }, []);
 
-  const smoothScrollTo = useCallback((sel) => {
-    const target = typeof sel === 'string' ? document.querySelector(sel) : sel;
-    if (!target) return;
-    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    if (window.history && window.history.pushState && target.id) {
-      window.history.pushState(null, '', '#' + target.id);
-    }
-  }, []);
+  const smoothScrollTo = useCallback(
+    (sel) => {
+      scrollToHomeSection(sel, navigate);
+    },
+    [navigate]
+  );
 
   const isMobilePlayer = () => window.matchMedia('(max-width: 768px)').matches;
 
@@ -448,6 +448,27 @@ export default function HomePage() {
     [switchChannel]
   );
 
+  const handleSelectChannel = useCallback(
+    (id) => {
+      switchChannel(id, false);
+    },
+    [switchChannel]
+  );
+
+  const handleSelectFeaturedStream = useCallback(
+    (chObj) => {
+      switchChannel(chObj.id, false, chObj);
+    },
+    [switchChannel]
+  );
+
+  const handleSelectSportsChannel = useCallback(
+    (chObj) => {
+      switchChannel(chObj.id, false, chObj);
+    },
+    [switchChannel]
+  );
+
   usePlayerKeyboard({
     containerRef: playerRatioRef,
     onReload: handleReload,
@@ -615,6 +636,7 @@ export default function HomePage() {
         onReload={handleReload}
         onToggleFullscreen={togglePlayerFullscreen}
         onExitMobileFs={exitMobilePlayerFs}
+        onSmoothScroll={smoothScrollTo}
       />
 
       <ChannelsDirectory
@@ -622,8 +644,8 @@ export default function HomePage() {
         metaMap={metaMap}
         activeChannelId={activeChannelId}
         featuredMatches={featuredMatches}
-        onSelectChannel={(id) => switchChannel(id, false)}
-        onSelectFeaturedStream={(chObj) => switchChannel(chObj.id, false, chObj)}
+        onSelectChannel={handleSelectChannel}
+        onSelectFeaturedStream={handleSelectFeaturedStream}
       />
 
       {SPORTS_CAROUSEL_APIS.map((cfg) => {
@@ -645,7 +667,7 @@ export default function HomePage() {
       <StarSportsSection
         data={sportsChannelsData}
         activeChannelId={activeChannelId}
-        onSelectSportsChannel={(chObj) => switchChannel(chObj.id, false, chObj)}
+        onSelectSportsChannel={handleSelectSportsChannel}
       />
 
       <div className="divider" />

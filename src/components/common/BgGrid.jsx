@@ -1,10 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 
-const CELL_SIZE = 40;
+function getCellSize() {
+  if (typeof window === 'undefined') return 40;
+  return window.innerWidth <= 768 ? 60 : 40;
+}
 
 function measureGrid(host) {
+  const cellSize = getCellSize();
   if (typeof window === 'undefined') {
-    return { cols: 36, rows: 24, height: 960 };
+    return { cols: 36, rows: 24, height: 960, cellSize };
   }
   const parent = host?.parentElement;
   const width = Math.max(window.innerWidth, parent?.clientWidth || 0);
@@ -12,15 +16,15 @@ function measureGrid(host) {
     window.innerHeight,
     Math.ceil(parent?.getBoundingClientRect().height || 0)
   );
-  const rawCols = Math.ceil(width / CELL_SIZE) + 1;
+  const rawCols = Math.ceil(width / cellSize) + 1;
   const cols = rawCols % 2 === 0 ? rawCols + 1 : rawCols;
-  const rows = Math.ceil(height / CELL_SIZE) + 1;
-  return { cols, rows, height };
+  const rows = Math.ceil(height / cellSize) + 1;
+  return { cols, rows, height, cellSize };
 }
 
-export default function BgGrid() {
+function BgGrid() {
   const ref = useRef(null);
-  const [{ cols, rows, height }, setDims] = useState(() => measureGrid(null));
+  const [{ cols, rows, height, cellSize }, setDims] = useState(() => measureGrid(null));
 
   useEffect(() => {
     const el = ref.current;
@@ -28,7 +32,10 @@ export default function BgGrid() {
     const update = () => {
       const next = measureGrid(el);
       setDims((prev) =>
-        prev.cols === next.cols && prev.rows === next.rows && prev.height === next.height
+        prev.cols === next.cols &&
+        prev.rows === next.rows &&
+        prev.height === next.height &&
+        prev.cellSize === next.cellSize
           ? prev
           : next
       );
@@ -47,8 +54,8 @@ export default function BgGrid() {
     };
   }, []);
 
-  const trackWidth = cols * CELL_SIZE;
-  const trackHeight = rows * CELL_SIZE;
+  const trackWidth = cols * cellSize;
+  const trackHeight = rows * cellSize;
   const edgeRows = Math.min(4, Math.max(1, Math.floor(rows / 4)));
 
   return (
@@ -65,7 +72,7 @@ export default function BgGrid() {
             <span
               key={`h-${r}`}
               className="bg-grid-line-x"
-              style={{ top: r * CELL_SIZE, opacity }}
+              style={{ top: r * cellSize, opacity }}
             />
           );
         })}
@@ -76,7 +83,7 @@ export default function BgGrid() {
             <span
               key={`v-${c}`}
               className="bg-grid-line-y"
-              style={{ left: c * CELL_SIZE, opacity }}
+              style={{ left: c * cellSize, opacity }}
             />
           );
         })}
@@ -84,3 +91,5 @@ export default function BgGrid() {
     </div>
   );
 }
+
+export default memo(BgGrid);

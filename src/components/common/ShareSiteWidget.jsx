@@ -1,15 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { GlassButton } from '../liquid-glass';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { ResponsiveGlassButton as GlassButton } from './ResponsiveGlass';
 
 const SHARE_URL = 'https://playupp.pages.dev/';
 const SHARE_TITLE = 'PlayUp — Live Sports & TV Channels';
 const SHARE_TEXT = 'Watch live cricket, football, sports and TV channels in HD on PlayUp!';
 const FALLBACK_QR = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(SHARE_URL)}&color=27272a`;
 
-export default function ShareSiteWidget() {
+function ShareSiteWidget() {
   const [isOpen, setIsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [qrSrc, setQrSrc] = useState('/public/playup-qr.png?v=2');
+  const [qrSrc, setQrSrc] = useState('/public/playup-qr.png?v=3');
   const drawerRef = useRef(null);
   const scrimRef = useRef(null);
   const copyBtnRef = useRef(null);
@@ -359,3 +359,5 @@ export default function ShareSiteWidget() {
     </>
   );
 }
+
+export default memo(ShareSiteWidget);

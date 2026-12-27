@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { useLiveUsers } from '../../hooks/useLiveUsers';
 
 function isEmbeddedInIframe() {
@@ -20,7 +20,7 @@ function checkFullscreen() {
   );
 }
 
-export default function PlayerLiveBadge({ inNav = false }) {
+function PlayerLiveBadge({ inNav = false }) {
   const countText = useLiveUsers();
   const [hidden, setHidden] = useState(() => !inNav && isEmbeddedInIframe() && !checkFullscreen());
 
@@ -84,3 +84,5 @@ export default function PlayerLiveBadge({ inNav = false }) {
     </player-live-badge>
   );
 }
+
+export default memo(PlayerLiveBadge);

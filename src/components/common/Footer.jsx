@@ -1,4 +1,5 @@
-import { GlassButton } from '../liquid-glass';
+import { memo } from 'react';
+import { ResponsiveGlassButton as GlassButton } from './ResponsiveGlass';
 
 function GitHubIcon() {
   return (
@@ -8,7 +9,7 @@ function GitHubIcon() {
   );
 }
 
-export default function Footer() {
+function Footer() {
   return (
     <footer>
       <div>
@@ -50,3 +51,5 @@ export default function Footer() {
     </footer>
   );
 }
+
+export default memo(Footer);

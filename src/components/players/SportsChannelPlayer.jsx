@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import OneFlixBadge from '../common/OneFlixBadge';
 import PlayerLiveBadge from '../common/PlayerLiveBadge';
-import { SPORTS_CHANNELS_API } from '../../services/sportsApi';
+import { fetchSportsChannelsList } from '../../services/sportsApi';
 import { getDeviceTierProfile, injectFitButton, loadShaka, shakaErrStr } from '../../services/shakaLoader';
 
 function rawCookie(c) {
@@ -20,14 +20,33 @@ function normalizeKidKey(kid, key) {
   return { kid: kid.trim().toLowerCase(), key: key.trim().toLowerCase() };
 }
 
-function buildClearKeys(ch) {
-  const out = {};
-  if (Array.isArray(ch.sonuxs) && ch.sonuxs.length > 0) {
-    ch.sonuxs.forEach((entry) => {
-      if (typeof entry !== 'string') return;
+function addKeyEntries(out, list) {
+  if (!Array.isArray(list) || list.length === 0) return false;
+  list.forEach((entry) => {
+    if (typeof entry === 'string') {
       const parts = entry.split(':');
       if (parts.length < 2) return;
       const pair = normalizeKidKey(parts[0], parts[1]);
+      if (pair) out[pair.kid] = pair.key;
+      return;
+    }
+    if (entry && typeof entry === 'object') {
+      const pair = normalizeKidKey(entry.kid || entry.keyId || entry.key_id, entry.key);
+      if (pair) out[pair.kid] = pair.key;
+    }
+  });
+  return Object.keys(out).length > 0;
+}
+
+function buildClearKeys(ch) {
+  const out = {};
+  if (!ch || typeof ch !== 'object') return out;
+  if (addKeyEntries(out, ch.sonuxs)) return out;
+  if (addKeyEntries(out, ch.key)) return out;
+  if (addKeyEntries(out, ch.drmKeys)) return out;
+  if (ch.key && typeof ch.key === 'object' && !Array.isArray(ch.key)) {
+    Object.entries(ch.key).forEach(([k, v]) => {
+      const pair = normalizeKidKey(k, v);
       if (pair) out[pair.kid] = pair.key;
     });
     if (Object.keys(out).length > 0) return out;
@@ -80,10 +99,10 @@ export default function SportsChannelPlayer() {
     let thermalTimer = null;
 
     async function loadData() {
-      const r = await fetch(SPORTS_CHANNELS_API, { cache: 'no-store', headers: { Accept: 'application/json' } });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const d = await r.json();
-      if (!d || !Array.isArray(d.channels) || !d.channels.length) throw new Error('empty');
+      const d = await fetchSportsChannelsList();
+      if (!d || !Array.isArray(d.channels) || !d.channels.length) {
+        throw new Error('empty');
+      }
       return d;
     }
 
@@ -111,7 +130,9 @@ export default function SportsChannelPlayer() {
         return;
       }
 
-      const ch = data.channels.find((c) => c.id === chId);
+      const ch =
+        data.channels.find((c) => c && c.id === chId) ||
+        data.channels.find((c) => c && String(c.id).toLowerCase() === chId.toLowerCase());
       if (!ch) {
         setLoadMsg('Channel Not Found.');
         setOverlayVisible(true);
@@ -122,7 +143,15 @@ export default function SportsChannelPlayer() {
       document.title = ch.name || 'Live Sports';
       setPlayerActive(true);
 
-      const shaka = await loadShaka({ version: '5.2.0' });
+      let shaka;
+      try {
+        shaka = await loadShaka({ version: '5.2.0' });
+      } catch (_) {
+        if (cancelled) return;
+        setOverlayVisible(false);
+        toast('Failed To Load Player Library', 'err', 0);
+        return;
+      }
       if (cancelled) return;
       shaka.polyfill.installAll();
       if (!shaka.Player.isBrowserSupported()) {
@@ -137,9 +166,22 @@ export default function SportsChannelPlayer() {
       if (!$pc || !$vid) return;
 
       const PROF = getDeviceTierProfile();
-      player = new shaka.Player();
-      await player.attach($vid);
-      ui = new shaka.ui.Overlay(player, $pc, $vid);
+      const localPlayer = new shaka.Player();
+      try {
+        await localPlayer.attach($vid);
+        if (cancelled) {
+          localPlayer.destroy().catch(() => {});
+          return;
+        }
+        ui = new shaka.ui.Overlay(localPlayer, $pc, $vid);
+      } catch (_) {
+        localPlayer.destroy().catch(() => {});
+        if (cancelled) return;
+        setOverlayVisible(false);
+        toast('Failed To Initialize Player', 'err', 0);
+        return;
+      }
+      player = localPlayer;
       ui.configure({
         controlPanelElements: ['play_pause', 'mute', 'volume', 'time_and_duration', 'spacer', 'quality', 'picture_in_picture', 'fullscreen'],
         seekBarColors: { base: '#828282', buffered: '#ffc336', played: '#1fc7ff' },
@@ -159,6 +201,7 @@ export default function SportsChannelPlayer() {
       let drmKeys = buildClearKeys(ch);
 
       if (Object.keys(drmKeys).length === 0) {
+        setOverlayVisible(false);
         toast('No DRM Keys · Stream Blocked', 'err', 0);
         return;
       }
@@ -319,7 +362,10 @@ export default function SportsChannelPlayer() {
         toast(resumeAt !== null ? `Reconnecting Replay · Attempt ${retries} Of 5` : `Reconnecting · Attempt ${retries} Of 5`, 'warn', 0);
         try {
           const d = await loadData();
-          const fresh = d.channels.find((c) => c.id === ch.id);
+          if (cancelled) return;
+          const fresh =
+            d.channels.find((c) => c && c.id === ch.id) ||
+            d.channels.find((c) => c && String(c.id).toLowerCase() === String(ch.id).toLowerCase());
           if (!fresh) throw new Error('missing');
           const freshKeys = buildClearKeys(fresh);
           if (Object.keys(freshKeys).length === 0) throw new Error('no_keys');
@@ -405,9 +451,14 @@ export default function SportsChannelPlayer() {
         setLoadMsg('Loading Stream');
         toast('Loading Stream · Please Wait', 'warn', 0);
         await player.load(url);
+        if (cancelled) return;
         setOverlayVisible(false);
-        toast('Ready · Tap Play To Start', 'ok', 5000);
+        $vid.play().then(
+          () => toast('On Air · Stream Active', 'live', 3500),
+          () => toast('Ready · Tap Play To Start', 'ok', 5000)
+        );
       } catch (_) {
+        if (cancelled) return;
         setOverlayVisible(false);
         toast('Connection Error · Retrying Now', 'warn', 0);
         setTimeout(reload, 1500);
@@ -510,7 +561,16 @@ export default function SportsChannelPlayer() {
             transform="rotate(-40 50 50)"
           />
         </svg>
-        <p id="loadMsg" hidden>
+        <p
+          id="loadMsg"
+          hidden={
+            !loadMsg ||
+            loadMsg === 'Loading' ||
+            loadMsg === 'Fetching Channels' ||
+            loadMsg === 'Loading Stream'
+          }
+          style={{ marginTop: 14 }}
+        >
           {loadMsg}
         </p>
       </div>

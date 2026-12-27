@@ -1,6 +1,7 @@
-import { GlassCard } from '../liquid-glass';
+import { memo } from 'react';
+import { ResponsiveGlassCard as GlassCard } from '../common/ResponsiveGlass';
 
-export default function FeaturesSection() {
+function FeaturesSection() {
   return (
     <>
       <div className="section" id="features">
@@ -168,3 +169,5 @@ export default function FeaturesSection() {
     </>
   );
 }
+
+export default memo(FeaturesSection);

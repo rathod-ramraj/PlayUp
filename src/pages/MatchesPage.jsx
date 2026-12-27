@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import BgGrid from '../components/common/BgGrid';
 import DevtoolsBlockOverlay from '../components/common/DevtoolsBlockOverlay';
 import Navbar from '../components/common/Navbar';
 import OneFlixBadge from '../components/common/OneFlixBadge';
 import PlayerLiveBadge from '../components/common/PlayerLiveBadge';
 import ShareSiteWidget from '../components/common/ShareSiteWidget';
-import { GlassCard } from '../components/liquid-glass';
+import { ResponsiveGlassCard as GlassCard } from '../components/common/ResponsiveGlass';
 import { useDevtoolsGuard } from '../hooks/useDevtoolsGuard';
 import { useLiveUsers } from '../hooks/useLiveUsers';
 import { usePageScope } from '../hooks/usePageScope';
@@ -13,6 +13,101 @@ import { useSeo } from '../hooks/useSeo';
 import { PerfController } from '../services/playerCore';
 import { injectFitButton, loadShaka } from '../services/shakaLoader';
 import { fetchHubMatches } from '../services/sportsApi';
+
+const MatchesLiveBadge = memo(function MatchesLiveBadge() {
+  const liveCountText = useLiveUsers();
+  return (
+    <div className="live-badge player-live-badge" title="Live Views">
+      <svg
+        className="view-eye-icon"
+        width="13"
+        height="13"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z" />
+        <circle cx="12" cy="12" r="3" />
+      </svg>
+      <span id="playerLiveUsersCount">{liveCountText}</span>
+    </div>
+  );
+});
+
+const MatchGridCard = memo(function MatchGridCard({ match, isSelected, onSelectMatch }) {
+  const ev = match.event || {};
+  const teamA = ev.teamA || 'TBA';
+  const teamB = ev.teamB || 'TBA';
+  const flagA = ev.teamAFlag || '/public/favicon.png';
+  const flagB = ev.teamBFlag || '/public/favicon.png';
+  const eventLogo = ev.logo && !String(ev.logo).includes('favicon.png') ? ev.logo : '';
+  const time = ev.startTimeIST ? ev.startTimeIST.replace(/:\d{2}\s/, ' ') : 'Live Now';
+
+  return (
+    <GlassCard
+      className={`match-card match-glass-card${isSelected ? ' is-selected' : ''}`}
+      onClick={() => onSelectMatch(match, 0, true)}
+    >
+      <div className="match-card-header">
+        <span className="match-card-title">
+          {eventLogo && (
+            <img
+              className="willow-card-league-logo"
+              src={eventLogo}
+              alt=""
+              referrerPolicy="no-referrer"
+              loading="lazy"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
+          )}
+          <span>{match.title || ev.name || 'Cricket Match'}</span>
+        </span>
+        <span className="match-card-badge">{match.status === 'live' ? 'LIVE' : 'UPCOMING'}</span>
+      </div>
+      <div className="match-teams-row">
+        <div className="match-team">
+          <img
+            className="match-team-flag"
+            src={flagA}
+            alt={teamA}
+            referrerPolicy="no-referrer"
+            loading="lazy"
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = '/public/favicon.png';
+            }}
+          />
+          <span className="match-team-name">{teamA}</span>
+        </div>
+        <span className="match-vs-divider">VS</span>
+        <div className="match-team right">
+          <span className="match-team-name">{teamB}</span>
+          <img
+            className="match-team-flag"
+            src={flagB}
+            alt={teamB}
+            referrerPolicy="no-referrer"
+            loading="lazy"
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = '/public/favicon.png';
+            }}
+          />
+        </div>
+      </div>
+      <div className="match-card-footer">
+        <span className="match-card-event-meta">{ev.name || 'Cricket Event'}</span>
+        <span className="match-card-time-pill">{time}</span>
+      </div>
+    </GlassCard>
+  );
+});
 
 export default function MatchesPage() {
   usePageScope('page-matches-body', 'Live Cricket Matches Today — Watch HD Cricket Streams | PlayUp');
@@ -23,7 +118,6 @@ export default function MatchesPage() {
     canonicalPath: '/matches',
   });
   const dtOpen = useDevtoolsGuard(true);
-  const liveCountText = useLiveUsers();
 
   const playerWrapRef = useRef(null);
   const playerRatioRef = useRef(null);
@@ -405,24 +499,7 @@ export default function MatchesPage() {
                 </div>
               </div>
               <div className="player-actions">
-                <div className="live-badge player-live-badge" title="Live Views">
-                  <svg
-                    className="view-eye-icon"
-                    width="13"
-                    height="13"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z" />
-                    <circle cx="12" cy="12" r="3" />
-                  </svg>
-                  <span id="playerLiveUsersCount">{liveCountText}</span>
-                </div>
+                <MatchesLiveBadge />
                 <button
                   type="button"
                   className="btn btn-ghost btn-sm player-fs-btn"
@@ -614,7 +691,7 @@ export default function MatchesPage() {
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
-              style={{ color: 'var(--highlight)', flexShrink: 0 }}
+              style={{ color: '#ffffff', flexShrink: 0 }}
               aria-hidden="true"
             >
               <circle cx="12" cy="12" r="10" />
@@ -657,78 +734,14 @@ export default function MatchesPage() {
                 No live matches scheduled at this moment.
               </div>
             ) : (
-              matches.map((m) => {
-                const ev = m.event || {};
-                const teamA = ev.teamA || 'TBA';
-                const teamB = ev.teamB || 'TBA';
-                const flagA = ev.teamAFlag || '/public/favicon.png';
-                const flagB = ev.teamBFlag || '/public/favicon.png';
-                const eventLogo = ev.logo && !String(ev.logo).includes('favicon.png') ? ev.logo : '';
-                const time = ev.startTimeIST ? ev.startTimeIST.replace(/:\d{2}\s/, ' ') : 'Live Now';
-                const isSelected = currentMatch && String(currentMatch.id) === String(m.id);
-
-                return (
-                  <GlassCard
-                    key={m.id}
-                    className={`match-card match-glass-card${isSelected ? ' is-selected' : ''}`}
-                    onClick={() => selectMatch(m, 0, true)}
-                  >
-                    <div className="match-card-header">
-                      <span className="match-card-title">
-                        {eventLogo && (
-                          <img
-                            className="willow-card-league-logo"
-                            src={eventLogo}
-                            alt=""
-                            referrerPolicy="no-referrer"
-                            loading="lazy"
-                            onError={(e) => {
-                              e.currentTarget.style.display = 'none';
-                            }}
-                          />
-                        )}
-                        <span>{m.title || ev.name || 'Cricket Match'}</span>
-                      </span>
-                      <span className="match-card-badge">{m.status === 'live' ? 'LIVE' : 'UPCOMING'}</span>
-                    </div>
-                    <div className="match-teams-row">
-                      <div className="match-team">
-                        <img
-                          className="match-team-flag"
-                          src={flagA}
-                          alt={teamA}
-                          referrerPolicy="no-referrer"
-                          loading="lazy"
-                          onError={(e) => {
-                            e.currentTarget.onerror = null;
-                            e.currentTarget.src = '/public/favicon.png';
-                          }}
-                        />
-                        <span className="match-team-name">{teamA}</span>
-                      </div>
-                      <span className="match-vs-divider">VS</span>
-                      <div className="match-team right">
-                        <span className="match-team-name">{teamB}</span>
-                        <img
-                          className="match-team-flag"
-                          src={flagB}
-                          alt={teamB}
-                          referrerPolicy="no-referrer"
-                          loading="lazy"
-                          onError={(e) => {
-                            e.currentTarget.onerror = null;
-                            e.currentTarget.src = '/public/favicon.png';
-                          }}
-                        />
-                      </div>
-                    </div>
-                    <div className="match-card-footer">
-                      <span className="match-card-event-meta">{ev.name || 'Cricket Event'}</span>
-                      <span className="match-card-time-pill">{time}</span>
-                    </div>
-                  </GlassCard>
-                );
-                })
+              matches.map((m) => (
+                <MatchGridCard
+                  key={m.id}
+                  match={m}
+                  isSelected={Boolean(currentMatch && String(currentMatch.id) === String(m.id))}
+                  onSelectMatch={selectMatch}
+                />
+              ))
               )}
           </div>
         </div>

@@ -1,10 +1,13 @@
-import { useMemo, useRef } from 'react';
+import { memo, useMemo, useRef } from 'react';
 import {
   extractRawMatchArray,
   parseCarouselMatch,
   sortNormalizedMatches,
 } from '../../services/sportsApi';
-import { GlassButton, GlassCard } from '../liquid-glass';
+import {
+  ResponsiveGlassButton as GlassButton,
+  ResponsiveGlassCard as GlassCard,
+} from '../common/ResponsiveGlass';
 
 function PlayIcon() {
   return (
@@ -14,9 +17,16 @@ function PlayIcon() {
   );
 }
 
-function renderCompactMatchCard({ m, config, matchKey, isSelected, playupMode, onPlayMatch }) {
+const CompactMatchCard = memo(function CompactMatchCard({
+  m,
+  category,
+  matchKey,
+  isSelected,
+  playupMode,
+  onPlayMatch,
+}) {
   const raw = m._raw || {};
-  const leagueText = m.tournamentName || raw.league || config.category;
+  const leagueText = m.tournamentName || raw.league || category;
   const leagueLogo = m.tournamentLogo && !m.tournamentLogo.includes('favicon.png') ? m.tournamentLogo : '';
   const fallbackLogo = m.flagA && !m.flagA.includes('favicon.png') ? m.flagA : '';
   const miniThumbSrc = m.posterUrl || leagueLogo || fallbackLogo;
@@ -28,7 +38,6 @@ function renderCompactMatchCard({ m, config, matchKey, isSelected, playupMode, o
 
   return (
     <GlassCard
-      key={matchKey}
       className={`willow-card match-glass-card${m.isLive ? ' is-live' : m.isEnded ? ' is-ended' : ' is-upcoming'}${
         isSelected ? ' is-selected' : ''
       }`}
@@ -178,9 +187,9 @@ function renderCompactMatchCard({ m, config, matchKey, isSelected, playupMode, o
       </div>
     </GlassCard>
   );
-}
+});
 
-export default function MatchCarouselSection({
+function MatchCarouselSection({
   config,
   data,
   loading,
@@ -288,16 +297,20 @@ export default function MatchCarouselSection({
             ) : error || sortedMatches.length === 0 ? (
               <div className="loading-matches">{config.emptyText}</div>
             ) : (
-              sortedMatches.map((m, idx) =>
-                renderCompactMatchCard({
-                  m,
-                  config,
-                  matchKey: `${config.key}_${m.id}_${idx}`,
-                  isSelected: selectedMatchKey === `${config.key}_${m.id}_${idx}`,
-                  playupMode: true,
-                  onPlayMatch,
-                })
-              )
+              sortedMatches.map((m, idx) => {
+                const matchKey = `${config.key}_${m.id}_${idx}`;
+                return (
+                  <CompactMatchCard
+                    key={matchKey}
+                    m={m}
+                    category={config.category}
+                    matchKey={matchKey}
+                    isSelected={selectedMatchKey === matchKey}
+                    playupMode
+                    onPlayMatch={onPlayMatch}
+                  />
+                );
+              })
             )}
           </div>
         </div>
@@ -398,19 +411,25 @@ export default function MatchCarouselSection({
               {config.emptyText}
             </div>
           ) : (
-            sortedMatches.map((m, idx) =>
-              renderCompactMatchCard({
-                m,
-                config,
-                matchKey: `${config.key}_${m.id}_${idx}`,
-                isSelected: selectedMatchKey === `${config.key}_${m.id}_${idx}`,
-                playupMode: false,
-                onPlayMatch,
-              })
-            )
+            sortedMatches.map((m, idx) => {
+              const matchKey = `${config.key}_${m.id}_${idx}`;
+              return (
+                <CompactMatchCard
+                  key={matchKey}
+                  m={m}
+                  category={config.category}
+                  matchKey={matchKey}
+                  isSelected={selectedMatchKey === matchKey}
+                  playupMode={false}
+                  onPlayMatch={onPlayMatch}
+                />
+              );
+            })
           )}
         </div>
       </div>
     </>
   );
 }
+
+export default memo(MatchCarouselSection);
