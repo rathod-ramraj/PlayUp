@@ -323,7 +323,6 @@ export default function MatchesPage() {
     const elRatio = playerRatioRef.current;
     if (!elRatio) return;
     if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-      document.documentElement.classList.add('is-fullscreen');
       const req = elRatio.requestFullscreen || elRatio.webkitRequestFullscreen;
       if (req) {
         Promise.resolve(req.call(elRatio)).catch(() => {

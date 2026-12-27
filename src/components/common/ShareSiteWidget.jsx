@@ -18,7 +18,6 @@ function ShareSiteWidget() {
 
   const openModal = useCallback(() => {
     lastFocusedRef.current = document.activeElement;
-    document.body.style.overflow = 'hidden';
     setIsOpen(true);
     setTimeout(() => {
       try {
@@ -29,7 +28,6 @@ function ShareSiteWidget() {
 
   const closeModal = useCallback(() => {
     setIsOpen(false);
-    document.body.style.overflow = '';
     if (lastFocusedRef.current && typeof lastFocusedRef.current.focus === 'function') {
       try {
         lastFocusedRef.current.focus();
@@ -38,18 +36,57 @@ function ShareSiteWidget() {
   }, []);
 
   useEffect(() => {
+    if (!isOpen) return undefined;
+    const scrollY = window.scrollY || window.pageYOffset || 0;
+    const html = document.documentElement;
+    const body = document.body;
+    const prevHtmlOverflow = html.style.overflow;
+    const prevBodyStyle = {
+      overflow: body.style.overflow,
+      position: body.style.position,
+      top: body.style.top,
+      left: body.style.left,
+      right: body.style.right,
+      width: body.style.width,
+    };
+
+    html.classList.add('share-modal-open');
+    body.classList.add('share-modal-open');
+    html.style.overflow = 'hidden';
+    body.style.overflow = 'hidden';
+    body.style.position = 'fixed';
+    body.style.top = `-${scrollY}px`;
+    body.style.left = '0';
+    body.style.right = '0';
+    body.style.width = '100%';
+
     const onKeyDown = (e) => {
-      if (e.key === 'Escape' && isOpen) {
-        closeModal();
-      }
+      if (e.key === 'Escape') closeModal();
     };
     document.addEventListener('keydown', onKeyDown);
+
     return () => {
       document.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = '';
-      if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
+      html.classList.remove('share-modal-open');
+      body.classList.remove('share-modal-open');
+      html.style.overflow = prevHtmlOverflow;
+      body.style.overflow = prevBodyStyle.overflow;
+      body.style.position = prevBodyStyle.position;
+      body.style.top = prevBodyStyle.top;
+      body.style.left = prevBodyStyle.left;
+      body.style.right = prevBodyStyle.right;
+      body.style.width = prevBodyStyle.width;
+      try {
+        window.scrollTo({ top: scrollY, left: 0, behavior: 'instant' });
+      } catch (_) {
+        window.scrollTo(0, scrollY);
+      }
     };
   }, [isOpen, closeModal]);
+
+  useEffect(() => () => {
+    if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
+  }, []);
 
   const showCopiedState = useCallback(() => {
     setCopied(true);
