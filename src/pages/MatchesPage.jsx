@@ -133,7 +133,10 @@ export default function MatchesPage() {
   const [currentMatch, setCurrentMatch] = useState(null);
   const [currentStreamIndex, setCurrentStreamIndex] = useState(0);
   const [phVisible, setPhVisible] = useState(true);
+  const [isMobileFs, setIsMobileFs] = useState(false);
   const [fsExitVisible, setFsExitVisible] = useState(false);
+  const mobileFsRef = useRef(false);
+  const fsSyncingRef = useRef(false);
   const [playerTitle, setPlayerTitle] = useState('Select a match below');
   const [playerSub, setPlayerSub] = useState('Pick a live match below to start watching');
   const [playerLogo, setPlayerLogo] = useState('/public/favicon.png');
@@ -315,25 +318,98 @@ export default function MatchesPage() {
     loadStream(m, next);
   }, [loadStream]);
 
-  const togglePlayerFullscreen = useCallback((e) => {
+  const getFullscreenElement = () =>
+    document.fullscreenElement ||
+    document.webkitFullscreenElement ||
+    document.mozFullScreenElement ||
+    document.msFullscreenElement ||
+    null;
+
+  const exitPlayerFullscreen = useCallback((e) => {
     if (e) {
       e.preventDefault();
       e.stopPropagation();
     }
-    const elRatio = playerRatioRef.current;
-    if (!elRatio) return;
-    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-      const req = elRatio.requestFullscreen || elRatio.webkitRequestFullscreen;
-      if (req) {
-        Promise.resolve(req.call(elRatio)).catch(() => {
-          document.documentElement.classList.remove('is-fullscreen');
-        });
+    const rootEl = document.documentElement;
+    const fsEl = getFullscreenElement();
+    if (
+      !mobileFsRef.current &&
+      !fsEl &&
+      !rootEl.classList.contains('is-fullscreen') &&
+      !rootEl.classList.contains('player-mobile-fs')
+    ) {
+      return;
+    }
+    fsSyncingRef.current = true;
+    mobileFsRef.current = false;
+    rootEl.classList.remove('player-mobile-fs', 'is-fullscreen');
+    document.body.style.overflow = '';
+    setIsMobileFs(false);
+    setFsExitVisible(false);
+    try {
+      if (window.screen && window.screen.orientation && window.screen.orientation.unlock) {
+        window.screen.orientation.unlock();
       }
+    } catch (_) {}
+    const exit =
+      document.exitFullscreen ||
+      document.webkitExitFullscreen ||
+      document.mozCancelFullScreen ||
+      document.msExitFullscreen;
+    if (fsEl && exit) {
+      Promise.resolve(exit.call(document))
+        .catch(() => {})
+        .finally(() => {
+          fsSyncingRef.current = false;
+        });
     } else {
-      const exit = document.exitFullscreen || document.webkitExitFullscreen;
-      if (exit) Promise.resolve(exit.call(document)).catch(() => {});
+      fsSyncingRef.current = false;
     }
   }, []);
+
+  const togglePlayerFullscreen = useCallback(
+    (e) => {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      if (mobileFsRef.current || getFullscreenElement()) {
+        exitPlayerFullscreen();
+        return;
+      }
+      const elRatio = playerRatioRef.current;
+      if (!elRatio) return;
+      const isMobile = window.matchMedia('(max-width: 768px)').matches;
+      const req =
+        elRatio.requestFullscreen ||
+        elRatio.webkitRequestFullscreen ||
+        elRatio.mozRequestFullScreen ||
+        elRatio.msRequestFullscreen;
+
+      if (req) {
+        Promise.resolve(req.call(elRatio)).catch(() => {
+          if (isMobile) {
+            mobileFsRef.current = true;
+            document.documentElement.classList.add('player-mobile-fs');
+            document.body.style.overflow = 'hidden';
+            setIsMobileFs(true);
+            setFsExitVisible(true);
+            PerfController.setStreaming(true);
+          } else {
+            document.documentElement.classList.remove('is-fullscreen');
+          }
+        });
+      } else if (isMobile) {
+        mobileFsRef.current = true;
+        document.documentElement.classList.add('player-mobile-fs');
+        document.body.style.overflow = 'hidden';
+        setIsMobileFs(true);
+        setFsExitVisible(true);
+        PerfController.setStreaming(true);
+      }
+    },
+    [exitPlayerFullscreen]
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -359,9 +435,16 @@ export default function MatchesPage() {
     const onEnded = () => PerfController.setStreaming(false);
 
     const updateFsExitBtn = () => {
-      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      if (fsSyncingRef.current) return;
+      const isFs = Boolean(getFullscreenElement());
       document.documentElement.classList.toggle('is-fullscreen', isFs);
-      setFsExitVisible(isFs);
+      setFsExitVisible(isFs || mobileFsRef.current);
+      if (!isFs && mobileFsRef.current) {
+        mobileFsRef.current = false;
+        document.documentElement.classList.remove('player-mobile-fs');
+        document.body.style.overflow = '';
+        setIsMobileFs(false);
+      }
       if (isFs) PerfController.setStreaming(true);
       else if (video && !video.paused) PerfController.setStreaming(true);
       else PerfController.setStreaming(false);
@@ -374,6 +457,7 @@ export default function MatchesPage() {
     video.addEventListener('ended', onEnded);
     document.addEventListener('fullscreenchange', updateFsExitBtn);
     document.addEventListener('webkitfullscreenchange', updateFsExitBtn);
+    document.addEventListener('mozfullscreenchange', updateFsExitBtn);
 
     loadShaka({ version: '4.16.2', withMux: true })
       .then((shaka) => {
@@ -452,7 +536,9 @@ export default function MatchesPage() {
       video.removeEventListener('ended', onEnded);
       document.removeEventListener('fullscreenchange', updateFsExitBtn);
       document.removeEventListener('webkitfullscreenchange', updateFsExitBtn);
-      document.documentElement.classList.remove('is-fullscreen', 'perf-streaming', 'perf-iframe-active');
+      document.removeEventListener('mozfullscreenchange', updateFsExitBtn);
+      document.documentElement.classList.remove('is-fullscreen', 'player-mobile-fs', 'perf-streaming', 'perf-iframe-active');
+      document.body.style.overflow = '';
       PerfController.setStreaming(false);
       try {
         uiRef.current?.destroy();
@@ -472,7 +558,7 @@ export default function MatchesPage() {
       <Navbar variant="matches" />
 
       <main>
-        <div className="player-wrap" id="player" ref={playerWrapRef}>
+        <div className={`player-wrap${isMobileFs ? ' is-mobile-fs' : ''}`} id="player" ref={playerWrapRef}>
           <div className="player-card">
             <div className="player-bar">
               <div className="player-info">
@@ -599,7 +685,12 @@ export default function MatchesPage() {
                 id="playerFsExit"
                 className={`player-fs-exit${fsExitVisible ? ' is-visible' : ''}`}
                 aria-label="Exit full screen"
-                onClick={togglePlayerFullscreen}
+                onPointerDown={(e) => e.stopPropagation()}
+                onDoubleClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+                onClick={exitPlayerFullscreen}
               >
                 <svg
                   width="16"

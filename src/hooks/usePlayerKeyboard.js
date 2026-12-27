@@ -7,7 +7,16 @@ import { useEffect } from 'react';
 export function usePlayerKeyboard({ containerRef, onReload, showToast, onToggleFullscreen, onToggleLowLatency }) {
   useEffect(() => {
     const onKeyDown = (e) => {
-      if (!e.target || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (
+        !e.target ||
+        e.target.tagName === 'INPUT' ||
+        e.target.tagName === 'TEXTAREA' ||
+        e.target.tagName === 'SELECT' ||
+        e.target.isContentEditable
+      ) {
+        return;
+      }
       const key = e.key || '';
       const elRatio = containerRef.current;
       if (!elRatio) return;

@@ -142,6 +142,11 @@ function LivePlayer({
             id="playerFsExit"
             className={`player-fs-exit${fsExitVisible ? ' is-visible' : ''}`}
             aria-label="Exit full screen"
+            onPointerDown={(e) => e.stopPropagation()}
+            onDoubleClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();

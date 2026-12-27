@@ -218,7 +218,7 @@ nav player-live-badge .player-live-count-badge {
 .player-ratio:-webkit-full-screen player-live-badge:not([in-nav]) .player-live-count-badge,
 .is-fullscreen player-live-badge:not([in-nav]) .player-live-count-badge,
 .player-mobile-fs player-live-badge:not([in-nav]) .player-live-count-badge {
-  right: 56px !important;
+  right: calc(max(10px, env(safe-area-inset-right)) + 48px) !important;
 }
 
 /* ═══ PLAYUP SHARE FLOATING SIDE TAB & SLIDE-OVER DRAWER ═══ */

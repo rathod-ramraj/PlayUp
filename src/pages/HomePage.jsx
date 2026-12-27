@@ -145,12 +145,23 @@ export default function HomePage() {
     } catch (_) {}
   };
 
+  const getFullscreenElement = () =>
+    document.fullscreenElement ||
+    document.webkitFullscreenElement ||
+    document.mozFullScreenElement ||
+    document.msFullscreenElement ||
+    null;
+
   const exitNativeFullscreen = () => {
-    if (!document.fullscreenElement && !document.webkitFullscreenElement) return Promise.resolve();
-    const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+    if (!getFullscreenElement()) return Promise.resolve();
+    const exit =
+      document.exitFullscreen ||
+      document.webkitExitFullscreen ||
+      document.mozCancelFullScreen ||
+      document.msExitFullscreen;
     if (!exit) return Promise.resolve();
     try {
-      return Promise.resolve(exit.call(document));
+      return Promise.resolve(exit.call(document)).catch(() => {});
     } catch (_) {
       return Promise.resolve();
     }
@@ -159,7 +170,7 @@ export default function HomePage() {
   const requestNativeFullscreen = (el) => {
     if (!el) return Promise.reject(new Error('no target'));
     const req =
-      el.requestFullscreen || el.webkitRequestFullscreen || el.webkitEnterFullscreen || el.msRequestFullscreen;
+      el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
     if (!req) return Promise.reject(new Error('unsupported'));
     try {
       return Promise.resolve(req.call(el));
@@ -169,10 +180,16 @@ export default function HomePage() {
   };
 
   const exitMobilePlayerFs = useCallback(() => {
-    if (!mobileFsRef.current) return;
+    const rootEl = document.documentElement;
+    const hasActiveFs =
+      mobileFsRef.current ||
+      Boolean(getFullscreenElement()) ||
+      rootEl.classList.contains('is-fullscreen') ||
+      rootEl.classList.contains('player-mobile-fs');
+    if (!hasActiveFs) return;
     fsSyncingRef.current = true;
     mobileFsRef.current = false;
-    document.documentElement.classList.remove('player-mobile-fs', 'is-fullscreen');
+    rootEl.classList.remove('player-mobile-fs', 'is-fullscreen');
     document.body.style.overflow = '';
     setIsMobileFs(false);
     setFsExitVisible(false);
@@ -207,7 +224,12 @@ export default function HomePage() {
       }
     }
 
-    const canNative = !!(elRatio.requestFullscreen || elRatio.webkitRequestFullscreen || elRatio.msRequestFullscreen);
+    const canNative = !!(
+      elRatio.requestFullscreen ||
+      elRatio.webkitRequestFullscreen ||
+      elRatio.mozRequestFullScreen ||
+      elRatio.msRequestFullscreen
+    );
     if (canNative) {
       requestNativeFullscreen(elRatio)
         .then(() => {
@@ -242,20 +264,19 @@ export default function HomePage() {
     (evt) => {
       if (evt && evt.preventDefault) evt.preventDefault();
       if (evt && evt.stopPropagation) evt.stopPropagation();
+      if (mobileFsRef.current || getFullscreenElement()) {
+        exitMobilePlayerFs();
+        return;
+      }
       if (isMobilePlayer()) {
-        if (mobileFsRef.current) exitMobilePlayerFs();
-        else enterMobilePlayerFs();
+        enterMobilePlayerFs();
         return;
       }
       const elRatio = playerRatioRef.current;
       if (!elRatio) return;
-      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-        requestNativeFullscreen(elRatio).catch(() => {
-          document.documentElement.classList.remove('is-fullscreen');
-        });
-      } else {
-        exitNativeFullscreen();
-      }
+      requestNativeFullscreen(elRatio).catch(() => {
+        document.documentElement.classList.remove('is-fullscreen');
+      });
     },
     [enterMobilePlayerFs, exitMobilePlayerFs]
   );
@@ -502,15 +523,16 @@ export default function HomePage() {
 
     const onFullscreenChange = () => {
       if (fsSyncingRef.current) return;
-      const active = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      const active = Boolean(getFullscreenElement());
       document.documentElement.classList.toggle('is-fullscreen', active);
-      setFsExitVisible(active);
+      setFsExitVisible(active || mobileFsRef.current);
       if (!active && mobileFsRef.current) exitMobilePlayerFs();
       if (active) PerfController.setStreaming(true);
     };
 
     document.addEventListener('fullscreenchange', onFullscreenChange);
     document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+    document.addEventListener('mozfullscreenchange', onFullscreenChange);
 
     // Optional Design.json token hydration (no-op if absent)
     fetch('/Design.json')
@@ -531,6 +553,7 @@ export default function HomePage() {
     return () => {
       document.removeEventListener('fullscreenchange', onFullscreenChange);
       document.removeEventListener('webkitfullscreenchange', onFullscreenChange);
+      document.removeEventListener('mozfullscreenchange', onFullscreenChange);
       if (stallTimerRef.current) clearTimeout(stallTimerRef.current);
       if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);

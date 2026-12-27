@@ -606,21 +606,24 @@ html.perf-streaming .ch-btn {
 
 .page-matches .player-fs-exit {
   display: none;
-  position: absolute;
+  position: absolute !important;
   top: max(10px, env(safe-area-inset-top));
   right: max(10px, env(safe-area-inset-right));
-  z-index: 20;
-  width: 36px;
-  height: 36px;
+  z-index: 2147483647 !important;
+  width: 40px;
+  height: 40px;
+  padding: 0;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.65);
+  background: rgba(0, 0, 0, 0.72);
   color: #fff;
   cursor: pointer;
-  pointer-events: auto;
+  pointer-events: auto !important;
   touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   -webkit-tap-highlight-color: transparent;
@@ -706,7 +709,9 @@ html.perf-streaming .ch-btn {
 .page-matches .player-ratio:-webkit-full-screen oneflix-badge,
 .page-matches .player-ratio:-webkit-full-screen player-live-badge:not([in-nav]),
 .is-fullscreen .page-matches oneflix-badge,
-.is-fullscreen .page-matches player-live-badge:not([in-nav]) {
+.is-fullscreen .page-matches player-live-badge:not([in-nav]),
+.player-mobile-fs .page-matches oneflix-badge,
+.player-mobile-fs .page-matches player-live-badge:not([in-nav]) {
   display: block !important;
   visibility: visible !important;
   opacity: 1 !important;
@@ -717,8 +722,83 @@ html.perf-streaming .ch-btn {
 
 .page-matches .player-ratio:fullscreen player-live-badge:not([in-nav]) .player-live-count-badge,
 .page-matches .player-ratio:-webkit-full-screen player-live-badge:not([in-nav]) .player-live-count-badge,
-.is-fullscreen .page-matches player-live-badge:not([in-nav]) .player-live-count-badge {
-  right: 56px !important;
+.is-fullscreen .page-matches player-live-badge:not([in-nav]) .player-live-count-badge,
+.player-mobile-fs .page-matches player-live-badge:not([in-nav]) .player-live-count-badge {
+  right: calc(max(10px, env(safe-area-inset-right)) + 48px) !important;
+}
+
+
+html.player-mobile-fs,
+html.player-mobile-fs body {
+  overflow: hidden;
+  height: 100%;
+}
+
+
+html.player-mobile-fs .page-matches #site-nav,
+html.player-mobile-fs .page-matches #oneflix-fab {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+
+.page-matches .player-wrap.is-mobile-fs {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 99999 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  max-width: none !important;
+  width: 100% !important;
+  height: 100% !important;
+  background: #000;
+}
+
+
+@media (orientation: portrait) {
+  .page-matches .player-wrap.is-mobile-fs {
+    width: 100vh !important;
+    height: 100vw !important;
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+}
+
+
+.page-matches .player-wrap.is-mobile-fs .player-card {
+  height: 100%;
+  border: none;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+}
+
+
+.page-matches .player-wrap.is-mobile-fs .player-bar,
+.page-matches .player-wrap.is-mobile-fs .server-strip {
+  display: none !important;
+}
+
+
+.page-matches .player-wrap.is-mobile-fs .player-ratio {
+  flex: 1;
+  height: 100%;
+  padding-top: 0 !important;
+  contain: none !important;
+}
+
+
+.page-matches .player-wrap.is-mobile-fs .player-ratio iframe,
+.page-matches .player-wrap.is-mobile-fs .player-ratio video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain;
 }
 
 

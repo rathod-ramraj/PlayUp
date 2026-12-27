@@ -1003,21 +1003,24 @@ html.perf-iframe-active .glass-card::after {
 
 .page-home .player-fs-exit {
   display: none;
-  position: absolute;
+  position: absolute !important;
   top: max(10px, env(safe-area-inset-top));
   right: max(10px, env(safe-area-inset-right));
-  z-index: 20;
-  width: 36px;
-  height: 36px;
+  z-index: 2147483647 !important;
+  width: 40px;
+  height: 40px;
+  padding: 0;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.65);
+  background: rgba(0, 0, 0, 0.72);
   color: #fff;
   cursor: pointer;
-  pointer-events: auto;
+  pointer-events: auto !important;
   touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   -webkit-tap-highlight-color: transparent;
@@ -1134,7 +1137,7 @@ html.perf-iframe-active .glass-card::after {
 .page-home .player-ratio:-webkit-full-screen player-live-badge:not([in-nav]) .player-live-count-badge,
 .is-fullscreen .page-home player-live-badge:not([in-nav]) .player-live-count-badge,
 .player-mobile-fs .page-home player-live-badge:not([in-nav]) .player-live-count-badge {
-  right: 56px !important;
+  right: calc(max(10px, env(safe-area-inset-right)) + 48px) !important;
 }
 
 
