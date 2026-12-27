@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import BgGrid from '../components/common/BgGrid';
 import DevtoolsBlockOverlay from '../components/common/DevtoolsBlockOverlay';
 import Footer from '../components/common/Footer';
 import Navbar from '../components/common/Navbar';
@@ -587,6 +588,7 @@ export default function HomePage() {
 
   return (
     <div className="page-home">
+      <BgGrid />
       <DevtoolsBlockOverlay open={dtOpen} />
 
       <div id="ks-toast" className={toastState.visible ? 'show' : ''}>

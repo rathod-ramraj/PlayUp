@@ -4,6 +4,181 @@ import {
   parseCarouselMatch,
   sortNormalizedMatches,
 } from '../../services/sportsApi';
+import { GlassButton, GlassCard } from '../liquid-glass';
+
+function PlayIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true">
+      <polygon points="5 3 19 12 5 21 5 3" />
+    </svg>
+  );
+}
+
+function renderCompactMatchCard({ m, config, matchKey, isSelected, playupMode, onPlayMatch }) {
+  const raw = m._raw || {};
+  const leagueText = m.tournamentName || raw.league || config.category;
+  const leagueLogo = m.tournamentLogo && !m.tournamentLogo.includes('favicon.png') ? m.tournamentLogo : '';
+  const fallbackLogo = m.flagA && !m.flagA.includes('favicon.png') ? m.flagA : '';
+  const miniThumbSrc = m.posterUrl || leagueLogo || fallbackLogo;
+  const hasTeams = Boolean(m.teamA || m.teamB);
+  const statusNote = [raw.status_note, raw.match_type, raw.venue]
+    .filter((v) => typeof v === 'string' && v.trim())
+    .find((v) => v.trim().toLowerCase() !== (m.matchTitle || '').toLowerCase());
+  const canPlay = playupMode ? m.servers.length > 0 : m.isLive && m.servers.length > 0;
+
+  return (
+    <GlassCard
+      key={matchKey}
+      className={`willow-card match-glass-card${m.isLive ? ' is-live' : m.isEnded ? ' is-ended' : ' is-upcoming'}${
+        isSelected ? ' is-selected' : ''
+      }`}
+      onClick={() => {
+        if (canPlay) onPlayMatch(m, matchKey);
+      }}
+    >
+      <div className="willow-card-top">
+        <div className="willow-card-league">
+          {leagueLogo && (
+            <img
+              className="willow-card-league-logo"
+              src={leagueLogo}
+              alt=""
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
+          )}
+          <span className="willow-card-league-name">{leagueText}</span>
+        </div>
+
+        <div
+          className={`willow-card-badge ${
+            m.isLive ? 'is-live' : m.isEnded ? 'is-ended' : 'is-upcoming'
+          }`}
+        >
+          {m.isLive ? (
+            <>
+              <span
+                className="live-dot"
+                style={playupMode ? undefined : { background: '#fff', boxShadow: 'none' }}
+              />{' '}
+              LIVE
+            </>
+          ) : m.isEnded ? (
+            'ENDED'
+          ) : (
+            'UPCOMING'
+          )}
+        </div>
+      </div>
+
+      {hasTeams && (
+        <div className="willow-card-teams">
+          <div className="willow-card-team">
+            <img
+              className="willow-card-flag"
+              src={m.flagA}
+              alt=""
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = '/public/favicon.png';
+              }}
+            />
+            <span className="willow-card-team-name">{m.teamA || 'Team 1'}</span>
+          </div>
+          <span className="willow-card-vs">VS</span>
+          <div className="willow-card-team is-right">
+            <span className="willow-card-team-name">{m.teamB || 'Team 2'}</span>
+            <img
+              className="willow-card-flag"
+              src={m.flagB}
+              alt=""
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = '/public/favicon.png';
+              }}
+            />
+          </div>
+        </div>
+      )}
+
+      <div className="willow-card-main">
+        {!hasTeams && miniThumbSrc && (
+          <img
+            className={`willow-card-mini-thumb ${m.posterUrl ? 'is-poster' : 'is-logo'}`}
+            src={miniThumbSrc}
+            alt=""
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none';
+            }}
+          />
+        )}
+        <div className="willow-card-title-group">
+          <div className="willow-card-title">{m.matchTitle}</div>
+          {(m.timeStr || statusNote) && (
+            <div className="willow-card-meta">
+              {m.timeStr && (
+                <span className="willow-card-time-inline">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="11"
+                    height="11"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="9" />
+                    <polyline points="12 7 12 12 15 14" />
+                  </svg>
+                  {m.timeStr}
+                </span>
+              )}
+              {statusNote && <span>{m.timeStr ? `• ${statusNote}` : statusNote}</span>}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="willow-card-footer">
+        {canPlay ? (
+          <>
+            <span className="willow-card-servers-count">
+              {m.isLive && (
+                <span
+                  className="live-dot"
+                  style={
+                    playupMode
+                      ? { background: '#22c55e' }
+                      : { background: '#22d3a0', boxShadow: 'none' }
+                  }
+                />
+              )}
+              {m.isLive ? 'Streaming Now' : 'Stream Available'}
+            </span>
+            <span className="willow-card-play-tag">
+              <PlayIcon /> Watch
+            </span>
+          </>
+        ) : (
+          <span className="willow-card-servers-count">
+            {m.isEnded ? 'Match Ended' : 'Starts at scheduled time'}
+          </span>
+        )}
+      </div>
+    </GlassCard>
+  );
+}
 
 export default function MatchCarouselSection({
   config,
@@ -37,12 +212,18 @@ export default function MatchCarouselSection({
     return sortNormalizedMatches(parsed);
   }, [data, config, variant]);
 
+  const hasLiveMatches = useMemo(() => sortedMatches.some((m) => m.isLive), [sortedMatches]);
+
   const scrollGrid = (direction) => {
     const grid = gridRef.current;
     if (!grid) return;
-    const step = grid.firstElementChild ? grid.firstElementChild.offsetWidth + 20 : 340;
+    const step = grid.firstElementChild ? grid.firstElementChild.offsetWidth + 16 : 320;
     grid.scrollBy({ left: direction * step, behavior: 'smooth' });
   };
+
+  if (loading || error || !hasLiveMatches) {
+    return null;
+  }
 
   if (variant === 'playup') {
     return (
@@ -107,273 +288,16 @@ export default function MatchCarouselSection({
             ) : error || sortedMatches.length === 0 ? (
               <div className="loading-matches">{config.emptyText}</div>
             ) : (
-              sortedMatches.map((m, idx) => {
-                const matchKey = `${config.key}_${m.id}_${idx}`;
-                const isSelected = selectedMatchKey === matchKey;
-                const cardLogo = m.tournamentLogo || m.flagA;
-                return (
-                  <div
-                    key={matchKey}
-                    className={`willow-card${m.isLive ? ' is-live' : m.isEnded ? ' is-ended' : ' is-upcoming'}${
-                      isSelected ? ' is-selected' : ''
-                    }`}
-                    onClick={() => {
-                      if (m.servers.length > 0) onPlayMatch(m, matchKey);
-                    }}
-                  >
-                    <div className="willow-card-thumb-wrap">
-                      {m.posterUrl ? (
-                        <img
-                          className="willow-card-thumb"
-                          src={m.posterUrl}
-                          alt={m.matchTitle}
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                          onError={(e) => {
-                            e.currentTarget.style.display = 'none';
-                          }}
-                        />
-                      ) : (
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            height: '100%',
-                            gap: 16,
-                            background: '#000',
-                            padding: 16,
-                            position: 'relative',
-                          }}
-                        >
-                          {m.tournamentLogo && (
-                            <div
-                              style={{
-                                position: 'absolute',
-                                top: 10,
-                                left: 10,
-                                zIndex: 2,
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: 6,
-                                background: 'rgba(0,0,0,0.8)',
-                                padding: '3px 9px 3px 6px',
-                                borderRadius: 999,
-                                border: '1px solid rgba(255,255,255,0.14)',
-                                backdropFilter: 'blur(10px)',
-                                WebkitBackdropFilter: 'blur(10px)',
-                              }}
-                            >
-                              <img
-                                src={m.tournamentLogo}
-                                alt=""
-                                style={{ width: 16, height: 16, objectFit: 'contain', borderRadius: '50%' }}
-                                referrerPolicy="no-referrer"
-                                onError={(e) => {
-                                  if (e.currentTarget.parentElement) {
-                                    e.currentTarget.parentElement.style.display = 'none';
-                                  }
-                                }}
-                              />
-                              <span
-                                style={{
-                                  fontSize: 10,
-                                  fontWeight: 700,
-                                  color: 'var(--text)',
-                                  maxWidth: 110,
-                                  overflow: 'hidden',
-                                  textOverflow: 'ellipsis',
-                                  whiteSpace: 'nowrap',
-                                }}
-                              >
-                                {m.tournamentName || config.category}
-                              </span>
-                            </div>
-                          )}
-                          <div
-                            style={{
-                              display: 'flex',
-                              flexDirection: 'column',
-                              alignItems: 'center',
-                              gap: 6,
-                              minWidth: 64,
-                              textAlign: 'center',
-                            }}
-                          >
-                            <img
-                              src={m.flagA}
-                              alt=""
-                              style={{
-                                width: 46,
-                                height: 46,
-                                objectFit: 'contain',
-                                borderRadius: '50%',
-                                background: 'rgba(255,255,255,0.06)',
-                                padding: 3,
-                                border: '1px solid rgba(255,255,255,0.15)',
-                                boxShadow: '0 4px 14px rgba(0,0,0,0.5)',
-                              }}
-                              referrerPolicy="no-referrer"
-                              onError={(e) => {
-                                e.currentTarget.onerror = null;
-                                e.currentTarget.src = '/public/favicon.png';
-                              }}
-                            />
-                            <span
-                              style={{
-                                fontSize: 12,
-                                fontWeight: 700,
-                                color: 'var(--text)',
-                                maxWidth: 85,
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                whiteSpace: 'nowrap',
-                              }}
-                            >
-                              {m.teamA || 'Team 1'}
-                            </span>
-                          </div>
-                          <span
-                            style={{
-                              fontSize: 12,
-                              fontWeight: 800,
-                              color: '#60a5fa',
-                              letterSpacing: 1,
-                              background: 'rgba(59,130,246,0.12)',
-                              padding: '4px 8px',
-                              borderRadius: 6,
-                              border: '1px solid rgba(59,130,246,0.25)',
-                            }}
-                          >
-                            VS
-                          </span>
-                          <div
-                            style={{
-                              display: 'flex',
-                              flexDirection: 'column',
-                              alignItems: 'center',
-                              gap: 6,
-                              minWidth: 64,
-                              textAlign: 'center',
-                            }}
-                          >
-                            <img
-                              src={m.flagB}
-                              alt=""
-                              style={{
-                                width: 46,
-                                height: 46,
-                                objectFit: 'contain',
-                                borderRadius: '50%',
-                                background: 'rgba(255,255,255,0.06)',
-                                padding: 3,
-                                border: '1px solid rgba(255,255,255,0.15)',
-                                boxShadow: '0 4px 14px rgba(0,0,0,0.5)',
-                              }}
-                              referrerPolicy="no-referrer"
-                              onError={(e) => {
-                                e.currentTarget.onerror = null;
-                                e.currentTarget.src = '/public/favicon.png';
-                              }}
-                            />
-                            <span
-                              style={{
-                                fontSize: 12,
-                                fontWeight: 700,
-                                color: 'var(--text)',
-                                maxWidth: 85,
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                whiteSpace: 'nowrap',
-                              }}
-                            >
-                              {m.teamB || 'Team 2'}
-                            </span>
-                          </div>
-                        </div>
-                      )}
-
-                      <div
-                        className={`willow-card-badge ${
-                          m.isLive ? 'is-live' : m.isEnded ? 'is-ended' : 'is-upcoming'
-                        }`}
-                      >
-                        {m.isLive ? (
-                          <>
-                            <span className="live-dot" /> LIVE
-                          </>
-                        ) : m.isEnded ? (
-                          'ENDED'
-                        ) : (
-                          'UPCOMING'
-                        )}
-                      </div>
-
-                      {m.timeStr && <div className="willow-card-time">{m.timeStr}</div>}
-                    </div>
-
-                    <div className="willow-card-body">
-                      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-                        {cardLogo && !cardLogo.includes('favicon.png') && (
-                          <img
-                            src={cardLogo}
-                            alt=""
-                            style={{
-                              width: 24,
-                              height: 24,
-                              objectFit: 'contain',
-                              borderRadius: 6,
-                              background: 'rgba(255,255,255,0.06)',
-                              padding: 2,
-                              border: '1px solid rgba(255,255,255,0.12)',
-                              flexShrink: 0,
-                              marginTop: 1,
-                            }}
-                            referrerPolicy="no-referrer"
-                            onError={(e) => {
-                              e.currentTarget.style.display = 'none';
-                            }}
-                          />
-                        )}
-                        <div className="willow-card-title">{m.matchTitle}</div>
-                      </div>
-
-                      <div className="willow-card-footer">
-                        {m.isLive && m.servers.length > 0 ? (
-                          <>
-                            <span className="willow-card-servers-count">
-                              <span className="live-dot" style={{ background: '#22c55e' }} /> {m.servers.length} Live
-                              Server{m.servers.length > 1 ? 's' : ''}
-                            </span>
-                            <span className="willow-card-play-tag">
-                              <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor">
-                                <polygon points="5 3 19 12 5 21 5 3" />
-                              </svg>{' '}
-                              Watch
-                            </span>
-                          </>
-                        ) : m.servers.length > 0 ? (
-                          <>
-                            <span className="willow-card-servers-count">
-                              {m.servers.length} Server{m.servers.length > 1 ? 's' : ''}
-                            </span>
-                            <span className="willow-card-play-tag">
-                              <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor">
-                                <polygon points="5 3 19 12 5 21 5 3" />
-                              </svg>{' '}
-                              Watch
-                            </span>
-                          </>
-                        ) : (
-                          <span className="willow-card-servers-count">
-                            {m.isEnded ? 'Match Ended' : 'Starts at scheduled time'}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })
+              sortedMatches.map((m, idx) =>
+                renderCompactMatchCard({
+                  m,
+                  config,
+                  matchKey: `${config.key}_${m.id}_${idx}`,
+                  isSelected: selectedMatchKey === `${config.key}_${m.id}_${idx}`,
+                  playupMode: true,
+                  onPlayMatch,
+                })
+              )
             )}
           </div>
         </div>
@@ -387,15 +311,17 @@ export default function MatchCarouselSection({
       <div className="section" id={config.sectionId} style={error ? { display: 'none' } : undefined}>
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
           <div>
-            <div className="s-label" style={{ color: '#3b82f6' }}>
+            <div className="s-label">
               {config.label}
             </div>
             <div className="s-title">{config.title}</div>
             <div className="s-desc">{config.desc}</div>
           </div>
           <div className="scroll-arrows" style={{ display: 'flex', gap: 8, flexShrink: 0, marginBottom: 4 }}>
-            <button
-              type="button"
+            <GlassButton
+              size="sm"
+              surface="liquid"
+              tint={0}
               className="btn-scroll-arrow"
               id={config.scrollLeftId}
               aria-label={`Scroll ${config.category} matches left`}
@@ -414,9 +340,11 @@ export default function MatchCarouselSection({
               >
                 <path d="M15 18l-6-6 6-6" />
               </svg>
-            </button>
-            <button
-              type="button"
+            </GlassButton>
+            <GlassButton
+              size="sm"
+              surface="liquid"
+              tint={0}
               className="btn-scroll-arrow"
               id={config.scrollRightId}
               aria-label={`Scroll ${config.category} matches right`}
@@ -435,7 +363,7 @@ export default function MatchCarouselSection({
               >
                 <path d="M9 18l6-6-6-6" />
               </svg>
-            </button>
+            </GlassButton>
           </div>
         </div>
 
@@ -470,266 +398,16 @@ export default function MatchCarouselSection({
               {config.emptyText}
             </div>
           ) : (
-            sortedMatches.map((m, idx) => {
-              const matchKey = `${config.key}_${m.id}_${idx}`;
-              const isSelected = selectedMatchKey === matchKey;
-              const cardLogo = m.tournamentLogo || m.flagA;
-              const showCardLogo =
-                cardLogo && cardLogo !== 'favicon.png' && cardLogo !== '/public/favicon.png';
-
-              return (
-                <div
-                  key={matchKey}
-                  className={`willow-card${m.isLive ? ' is-live' : m.isEnded ? ' is-ended' : ' is-upcoming'}${
-                    isSelected ? ' is-selected' : ''
-                  }`}
-                  onClick={() => {
-                    if (m.isLive && m.servers.length > 0) {
-                      onPlayMatch(m, matchKey);
-                    }
-                  }}
-                >
-                  <div className="willow-card-thumb-wrap">
-                    {m.posterUrl ? (
-                      <img
-                        className="willow-card-thumb"
-                        src={m.posterUrl}
-                        alt={m.matchTitle}
-                        loading="lazy"
-                        referrerPolicy="no-referrer"
-                        onError={(e) => {
-                          e.currentTarget.style.display = 'none';
-                        }}
-                      />
-                    ) : (
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          height: '100%',
-                          gap: 16,
-                          background: '#000000',
-                          padding: 16,
-                          position: 'relative',
-                        }}
-                      >
-                        {m.tournamentLogo && (
-                          <div
-                            style={{
-                              position: 'absolute',
-                              top: 10,
-                              left: 10,
-                              zIndex: 2,
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: 6,
-                              background: 'rgba(0,0,0,0.8)',
-                              padding: '3px 9px 3px 6px',
-                              borderRadius: 999,
-                              border: '1px solid rgba(255,255,255,0.14)',
-                              backdropFilter: 'blur(10px)',
-                              WebkitBackdropFilter: 'blur(10px)',
-                            }}
-                          >
-                            <img
-                              src={m.tournamentLogo}
-                              alt=""
-                              style={{ width: 16, height: 16, objectFit: 'contain', borderRadius: '50%' }}
-                              referrerPolicy="no-referrer"
-                              onError={(e) => {
-                                if (e.currentTarget.parentElement) {
-                                  e.currentTarget.parentElement.style.display = 'none';
-                                }
-                              }}
-                            />
-                            <span
-                              style={{
-                                fontSize: 10,
-                                fontWeight: 700,
-                                color: 'var(--text-1)',
-                                maxWidth: 110,
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                whiteSpace: 'nowrap',
-                              }}
-                            >
-                              {m.tournamentName || config.category}
-                            </span>
-                          </div>
-                        )}
-                        <div
-                          style={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            alignItems: 'center',
-                            gap: 6,
-                            minWidth: 64,
-                            textAlign: 'center',
-                          }}
-                        >
-                          <img
-                            src={m.flagA}
-                            alt=""
-                            style={{
-                              width: 48,
-                              height: 48,
-                              objectFit: 'contain',
-                              borderRadius: '50%',
-                              background: 'rgba(255,255,255,0.06)',
-                              padding: 3,
-                              border: '1px solid rgba(255,255,255,0.15)',
-                              boxShadow: '0 4px 14px rgba(0,0,0,0.5)',
-                            }}
-                            referrerPolicy="no-referrer"
-                            onError={(e) => {
-                              e.currentTarget.onerror = null;
-                              e.currentTarget.src = '/public/favicon.png';
-                            }}
-                          />
-                          <span
-                            style={{
-                              fontSize: 12,
-                              fontWeight: 700,
-                              color: 'var(--text-1)',
-                              maxWidth: 85,
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              whiteSpace: 'nowrap',
-                            }}
-                          >
-                            {m.teamA || 'Team 1'}
-                          </span>
-                        </div>
-                        <span
-                          style={{
-                            fontSize: 12,
-                            fontWeight: 800,
-                            color: '#60a5fa',
-                            letterSpacing: 1,
-                            background: 'rgba(59,130,246,0.12)',
-                            padding: '4px 8px',
-                            borderRadius: 6,
-                            border: '1px solid rgba(59,130,246,0.25)',
-                          }}
-                        >
-                          VS
-                        </span>
-                        <div
-                          style={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            alignItems: 'center',
-                            gap: 6,
-                            minWidth: 64,
-                            textAlign: 'center',
-                          }}
-                        >
-                          <img
-                            src={m.flagB}
-                            alt=""
-                            style={{
-                              width: 48,
-                              height: 48,
-                              objectFit: 'contain',
-                              borderRadius: '50%',
-                              background: 'rgba(255,255,255,0.06)',
-                              padding: 3,
-                              border: '1px solid rgba(255,255,255,0.15)',
-                              boxShadow: '0 4px 14px rgba(0,0,0,0.5)',
-                            }}
-                            referrerPolicy="no-referrer"
-                            onError={(e) => {
-                              e.currentTarget.onerror = null;
-                              e.currentTarget.src = '/public/favicon.png';
-                            }}
-                          />
-                          <span
-                            style={{
-                              fontSize: 12,
-                              fontWeight: 700,
-                              color: 'var(--text-1)',
-                              maxWidth: 85,
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              whiteSpace: 'nowrap',
-                            }}
-                          >
-                            {m.teamB || 'Team 2'}
-                          </span>
-                        </div>
-                      </div>
-                    )}
-
-                    <div
-                      className={`willow-card-badge ${
-                        m.isLive ? 'is-live' : m.isEnded ? 'is-ended' : 'is-upcoming'
-                      }`}
-                    >
-                      {m.isLive ? (
-                        <>
-                          <span className="live-dot" style={{ background: '#fff', boxShadow: 'none' }} /> LIVE
-                        </>
-                      ) : m.isEnded ? (
-                        'ENDED'
-                      ) : (
-                        'UPCOMING'
-                      )}
-                    </div>
-
-                    {m.timeStr && <div className="willow-card-time">{m.timeStr}</div>}
-                  </div>
-
-                  <div className="willow-card-body">
-                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-                      {showCardLogo && (
-                        <img
-                          src={cardLogo}
-                          alt=""
-                          style={{
-                            width: 24,
-                            height: 24,
-                            objectFit: 'contain',
-                            borderRadius: 6,
-                            background: 'rgba(255,255,255,0.06)',
-                            padding: 2,
-                            border: '1px solid rgba(255,255,255,0.12)',
-                            flexShrink: 0,
-                            marginTop: 1,
-                          }}
-                          referrerPolicy="no-referrer"
-                          onError={(e) => {
-                            e.currentTarget.style.display = 'none';
-                          }}
-                        />
-                      )}
-                      <div className="willow-card-title">{m.matchTitle}</div>
-                    </div>
-
-                    <div className="willow-card-footer">
-                      {m.isLive && m.servers.length > 0 ? (
-                        <>
-                          <span className="willow-card-servers-count">
-                            <span className="live-dot" style={{ background: '#22d3a0', boxShadow: 'none' }} />{' '}
-                            {m.servers.length} Live Server{m.servers.length > 1 ? 's' : ''}
-                          </span>
-                          <span className="willow-card-play-tag">
-                            <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor">
-                              <polygon points="5 3 19 12 5 21 5 3" />
-                            </svg>{' '}
-                            Watch
-                          </span>
-                        </>
-                      ) : (
-                        <span className="willow-card-servers-count">
-                          {m.isEnded ? 'Match Ended' : 'Starts at scheduled time'}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              );
-            })
+            sortedMatches.map((m, idx) =>
+              renderCompactMatchCard({
+                m,
+                config,
+                matchKey: `${config.key}_${m.id}_${idx}`,
+                isSelected: selectedMatchKey === `${config.key}_${m.id}_${idx}`,
+                playupMode: false,
+                onPlayMatch,
+              })
+            )
           )}
         </div>
       </div>

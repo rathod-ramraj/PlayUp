@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { cleanChannelName, getMeta, isMatchChannel } from '../../services/channelsApi';
 import { IframePlayer } from '../../services/playerCore';
+import { GlassButton, GlassCard } from '../liquid-glass';
 
 function ChannelLinkIcon() {
   return (
@@ -42,23 +43,22 @@ export default function ChannelsDirectory({
     );
   }, [featuredMatches]);
 
-  const hasMatches = validMatches.length > 0;
+  const hasMatches = useMemo(
+    () => validMatches.some((match) => String(match.status || 'live').toLowerCase().includes('live')),
+    [validMatches]
+  );
 
   return (
     <div className="section" id="channels">
       <div className={`stream-directory-grid${hasMatches ? ' has-matches' : ''}`} id="streamDirectoryGrid">
         {/* LEFT SIDE: Live Channels */}
         <div className="stream-col" id="channelsCol">
-          <div className="s-label" style={{ color: '#3b82f6' }}>
+          <div className="s-label">
             Live Channels
           </div>
           <div className="s-title">Switch instantly</div>
           <div className="s-desc">Tap any channel to start watching. If one stream fails, try another channel.</div>
           <div className="match-card">
-            <div className="match-card-header">
-              <div className="match-card-title">24/7 TV Streams</div>
-              <div className="match-card-badge">ONLINE</div>
-            </div>
             <div className="ch-grid" id="chGrid">
               {visibleChannels.length === 0 ? (
                 <div style={{ width: '100%', textAlign: 'center', padding: 40, color: 'var(--text-3)', fontSize: 14 }}>
@@ -70,9 +70,11 @@ export default function ChannelsDirectory({
                   const label = cleanChannelName(meta.name || ch.name || ch.id);
                   const isActive = activeChannelId === ch.id;
                   return (
-                    <button
+                    <GlassButton
                       key={ch.id}
-                      type="button"
+                      size="xl"
+                      icon={<ChannelLinkIcon />}
+                      iconPosition="start"
                       className={`ch-btn${isActive ? ' active' : ''}`}
                       data-id={ch.id}
                       aria-pressed={isActive ? 'true' : 'false'}
@@ -82,9 +84,8 @@ export default function ChannelsDirectory({
                         if (ch.iframeSrc) IframePlayer.preconnect(ch.iframeSrc);
                       }}
                     >
-                      <ChannelLinkIcon />
                       <span className="ch-btn-label">{label}</span>
-                    </button>
+                    </GlassButton>
                   );
                 })
               )}
@@ -101,47 +102,50 @@ export default function ChannelsDirectory({
           <div
             id="liveMatchesGrid"
             className="match-grid"
-            style={{ display: 'flex', flexDirection: 'column', gap: 16, marginTop: 20 }}
+            style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 18 }}
           >
             {validMatches.map((match, mIdx) => {
               const streams = (match.streams || []).filter((s) => s && s.iframe);
               if (streams.length === 0) return null;
+              const metaParts = [match.league || match.tournament, match.time].filter(Boolean);
               return (
-                <div key={match.id || mIdx} className="match-card">
+                <GlassCard key={match.id || mIdx} className="match-card match-glass-card">
                   <div className="match-card-header">
                     <div className="match-card-title">{match.title}</div>
                     <div className="match-card-badge">{(match.status || 'LIVE').toUpperCase()}</div>
                   </div>
+                  {metaParts.length > 0 && <div className="match-card-meta">{metaParts.join(' • ')}</div>}
                   <div className="match-card-streams">
-                    {streams.map((stream, sIdx) => {
-                      const cleanName = stream.name || `Stream ${sIdx + 1}`;
-                      const cid = `cricket_dyn_${match.id || mIdx}_${sIdx}`;
-                      const isActive = activeChannelId === cid;
-                      const chObj = {
-                        id: cid,
-                        name: cleanName,
-                        type: 'iframe',
-                        iframeSrc: stream.iframe,
-                        _meta: { name: cleanName, sub: match.title },
-                      };
-                      return (
-                        <button
-                          key={cid}
-                          type="button"
-                          className={`ch-btn match-stream-btn${isActive ? ' active' : ''}`}
-                          data-id={cid}
-                          aria-pressed={isActive ? 'true' : 'false'}
-                          onClick={() => onSelectFeaturedStream(chObj)}
-                        >
-                          <ChannelLinkIcon />
-                          <span className="ch-btn-label">{cleanName}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })}
+                      {streams.map((stream, sIdx) => {
+                        const cleanName = stream.name || `Stream ${sIdx + 1}`;
+                        const cid = `cricket_dyn_${match.id || mIdx}_${sIdx}`;
+                        const isActive = activeChannelId === cid;
+                        const chObj = {
+                          id: cid,
+                          name: cleanName,
+                          type: 'iframe',
+                          iframeSrc: stream.iframe,
+                          _meta: { name: cleanName, sub: match.title },
+                        };
+                        return (
+                          <GlassButton
+                            key={cid}
+                            size="xl"
+                            icon={<ChannelLinkIcon />}
+                            iconPosition="start"
+                            className={`ch-btn match-stream-btn${isActive ? ' active' : ''}`}
+                            data-id={cid}
+                            aria-pressed={isActive ? 'true' : 'false'}
+                            onClick={() => onSelectFeaturedStream(chObj)}
+                          >
+                            <span className="ch-btn-label">{cleanName}</span>
+                          </GlassButton>
+                        );
+                      })}
+                    </div>
+                  </GlassCard>
+                );
+              })}
           </div>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import BgGrid from '../components/common/BgGrid';
 import OneFlixBadge from '../components/common/OneFlixBadge';
 import PlayerLiveBadge from '../components/common/PlayerLiveBadge';
 import ShareSiteWidget from '../components/common/ShareSiteWidget';
@@ -185,6 +186,7 @@ export default function PlayUpAltPage() {
 
   return (
     <div className="page-playup">
+      <BgGrid />
       {modalState !== 'closed' && (
         <div
           className="modal-overlay"

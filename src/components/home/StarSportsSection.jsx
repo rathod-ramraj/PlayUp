@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { IframePlayer } from '../../services/playerCore';
+import { GlassButton } from '../liquid-glass';
 
 function ChannelLinkIcon() {
   return (
@@ -76,7 +77,7 @@ export default function StarSportsSection({ data, activeChannelId, onSelectSport
     <>
       <div className="divider" id="sportsDivider" style={hidden ? { display: 'none' } : undefined} />
       <div className="section" id="sportsChannelsCol" style={hidden ? { display: 'none' } : undefined}>
-        <div className="s-label" style={{ color: '#3b82f6' }}>
+        <div className="s-label">
           Star &amp; Sony Sports
         </div>
         <div className="s-title">Switch instantly</div>
@@ -109,9 +110,11 @@ export default function StarSportsSection({ data, activeChannelId, onSelectSport
                   },
                 };
                 return (
-                  <button
+                  <GlassButton
                     key={sid}
-                    type="button"
+                    size="xl"
+                    icon={<ChannelLinkIcon />}
+                    iconPosition="start"
                     className={`ch-btn${active ? '' : ' ch-offline'}${isSelected ? ' active' : ''}`}
                     data-id={sid}
                     aria-pressed={isSelected ? 'true' : 'false'}
@@ -122,9 +125,8 @@ export default function StarSportsSection({ data, activeChannelId, onSelectSport
                       IframePlayer.preconnect(streamIframeUrl);
                     }}
                   >
-                    <ChannelLinkIcon />
                     <span className="ch-btn-label">{ch.name || ch.id}</span>
-                  </button>
+                  </GlassButton>
                 );
               })
             )}

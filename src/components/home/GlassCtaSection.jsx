@@ -1,3 +1,5 @@
+import { GlassButton } from '../liquid-glass';
+
 export default function GlassCtaSection({ onSmoothScroll }) {
   return (
     <div className="glass-wrap">
@@ -9,21 +11,29 @@ export default function GlassCtaSection({ onSmoothScroll }) {
             <span className="g">movies on demand.</span>
           </h2>
           <p>Switch channels instantly or watch live cricket matches. No account. No subscription.</p>
-          <a
-            href="#player"
-            className="btn btn-dark"
-            onClick={(e) => {
-              if (onSmoothScroll) {
-                e.preventDefault();
-                onSmoothScroll('#player');
-              }
-            }}
+          <GlassButton
+            asChild
+            size="xl"
+            icon={
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <polygon points="5 3 19 12 5 21 5 3" />
+              </svg>
+            }
+            iconPosition="start"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="#0a0a0f">
-              <polygon points="5 3 19 12 5 21 5 3" />
-            </svg>
-            Watch Now - It&apos;s Free
-          </a>
+            <a
+              href="#player"
+              className="btn btn-dark"
+              onClick={(e) => {
+                if (onSmoothScroll) {
+                  e.preventDefault();
+                  onSmoothScroll('#player');
+                }
+              }}
+            >
+              Watch Now - It&apos;s Free
+            </a>
+          </GlassButton>
         </div>
         <div className="glass-vis">
           <div className="glass-mock">

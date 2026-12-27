@@ -1,3 +1,5 @@
+import { GlassButton } from '../liquid-glass';
+
 export default function Hero({ onSmoothScroll }) {
   return (
     <div className="hero-outer">
@@ -16,47 +18,63 @@ export default function Hero({ onSmoothScroll }) {
           tournaments instantly.
         </p>
         <div className="hero-cta-row anim-fade-up-3">
-          <a
-            href="#player"
-            className="btn btn-primary"
-            onClick={(e) => {
-              if (onSmoothScroll) {
-                e.preventDefault();
-                onSmoothScroll('#player');
-              }
-            }}
+          <GlassButton
+            asChild
+            size="xl"
+            icon={
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <polygon points="5 3 19 12 5 21 5 3" />
+              </svg>
+            }
+            iconPosition="start"
           >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-              <polygon points="5 3 19 12 5 21 5 3" />
-            </svg>
-            Watch live now
-          </a>
-          <a
-            href="#live-matches"
-            className="btn btn-secondary-outline"
-            onClick={(e) => {
-              if (onSmoothScroll) {
-                e.preventDefault();
-                onSmoothScroll('#live-matches');
-              }
-            }}
-          >
-            <svg
-              width="15"
-              height="15"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
+            <a
+              href="#player"
+              className="btn btn-primary"
+              onClick={(e) => {
+                if (onSmoothScroll) {
+                  e.preventDefault();
+                  onSmoothScroll('#player');
+                }
+              }}
             >
-              <circle cx="12" cy="12" r="10" />
-              <polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none" />
-            </svg>
-            Live Matches
-          </a>
+              Watch live now
+            </a>
+          </GlassButton>
+          <GlassButton
+            asChild
+            size="xl"
+            icon={
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none" />
+              </svg>
+            }
+            iconPosition="start"
+          >
+            <a
+              href="#live-matches"
+              className="btn btn-secondary-outline"
+              onClick={(e) => {
+                if (onSmoothScroll) {
+                  e.preventDefault();
+                  onSmoothScroll('#live-matches');
+                }
+              }}
+            >
+              Live Matches
+            </a>
+          </GlassButton>
         </div>
       </div>
     </div>

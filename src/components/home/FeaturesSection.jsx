@@ -1,3 +1,5 @@
+import { GlassCard } from '../liquid-glass';
+
 export default function FeaturesSection() {
   return (
     <>
@@ -6,7 +8,7 @@ export default function FeaturesSection() {
         <div className="s-title">Built for how you watch</div>
         <div className="s-desc">Live channels, on-demand titles, and a player that just works.</div>
         <div className="feat-grid">
-          <div className="feat-card">
+          <GlassCard className="feat-card match-glass-card">
             <div className="feat-icon">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" strokeWidth="2" strokeLinecap="round">
                 <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z" />
@@ -15,8 +17,8 @@ export default function FeaturesSection() {
             </div>
             <div className="feat-title">Crystal HD Quality</div>
             <div className="feat-desc">Live sports and on-demand titles in sharp HD with smooth, adaptive playback.</div>
-          </div>
-          <div className="feat-card">
+          </GlassCard>
+          <GlassCard className="feat-card match-glass-card">
             <div className="feat-icon">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c93cff" strokeWidth="2" strokeLinecap="round">
                 <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
@@ -24,8 +26,8 @@ export default function FeaturesSection() {
             </div>
             <div className="feat-title">Instant Load</div>
             <div className="feat-desc">Streams start in under a second. No waiting, no buffering, no frustration.</div>
-          </div>
-          <div className="feat-card">
+          </GlassCard>
+          <GlassCard className="feat-card match-glass-card">
             <div className="feat-icon">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" strokeWidth="2" strokeLinecap="round">
                 <rect x="2" y="7" width="20" height="14" rx="2" />
@@ -34,8 +36,8 @@ export default function FeaturesSection() {
             </div>
             <div className="feat-title">Reliable &amp; Stable</div>
             <div className="feat-desc">Backup streams ensure you stay connected even when one source goes down.</div>
-          </div>
-          <div className="feat-card">
+          </GlassCard>
+          <GlassCard className="feat-card match-glass-card">
             <div className="feat-icon">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" strokeWidth="2" strokeLinecap="round">
                 <rect x="5" y="2" width="14" height="20" rx="2" />
@@ -44,8 +46,8 @@ export default function FeaturesSection() {
             </div>
             <div className="feat-title">Works on Mobile</div>
             <div className="feat-desc">Fully responsive. Watch comfortably on any device, any screen size.</div>
-          </div>
-          <div className="feat-card">
+          </GlassCard>
+          <GlassCard className="feat-card match-glass-card">
             <div className="feat-icon">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" strokeWidth="2" strokeLinecap="round">
                 <circle cx="12" cy="12" r="10" />
@@ -54,8 +56,8 @@ export default function FeaturesSection() {
             </div>
             <div className="feat-title">Always Live</div>
             <div className="feat-desc">24/7 live channels plus movies and series whenever you want them.</div>
-          </div>
-          <div className="feat-card">
+          </GlassCard>
+          <GlassCard className="feat-card match-glass-card">
             <div className="feat-icon">
               <svg
                 width="20"
@@ -73,7 +75,7 @@ export default function FeaturesSection() {
             </div>
             <div className="feat-title">Multi-Server Feeds</div>
             <div className="feat-desc">Multiple high-speed backup stream feeds for uninterrupted sports and live TV entertainment.</div>
-          </div>
+          </GlassCard>
         </div>
       </div>
 

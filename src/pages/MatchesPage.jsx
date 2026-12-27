@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import BgGrid from '../components/common/BgGrid';
 import DevtoolsBlockOverlay from '../components/common/DevtoolsBlockOverlay';
 import Navbar from '../components/common/Navbar';
 import OneFlixBadge from '../components/common/OneFlixBadge';
 import PlayerLiveBadge from '../components/common/PlayerLiveBadge';
 import ShareSiteWidget from '../components/common/ShareSiteWidget';
+import { GlassCard } from '../components/liquid-glass';
 import { useDevtoolsGuard } from '../hooks/useDevtoolsGuard';
 import { useLiveUsers } from '../hooks/useLiveUsers';
 import { usePageScope } from '../hooks/usePageScope';
@@ -372,6 +374,7 @@ export default function MatchesPage() {
 
   return (
     <div className="page-matches">
+      <BgGrid />
       <DevtoolsBlockOverlay open={dtOpen} />
       <Navbar variant="matches" />
 
@@ -660,17 +663,32 @@ export default function MatchesPage() {
                 const teamB = ev.teamB || 'TBA';
                 const flagA = ev.teamAFlag || '/public/favicon.png';
                 const flagB = ev.teamBFlag || '/public/favicon.png';
+                const eventLogo = ev.logo && !String(ev.logo).includes('favicon.png') ? ev.logo : '';
                 const time = ev.startTimeIST ? ev.startTimeIST.replace(/:\d{2}\s/, ' ') : 'Live Now';
                 const isSelected = currentMatch && String(currentMatch.id) === String(m.id);
 
                 return (
-                  <div
+                  <GlassCard
                     key={m.id}
-                    className={`match-card${isSelected ? ' is-selected' : ''}`}
+                    className={`match-card match-glass-card${isSelected ? ' is-selected' : ''}`}
                     onClick={() => selectMatch(m, 0, true)}
                   >
                     <div className="match-card-header">
-                      <span className="match-card-title">{m.title || ev.name || 'Cricket Match'}</span>
+                      <span className="match-card-title">
+                        {eventLogo && (
+                          <img
+                            className="willow-card-league-logo"
+                            src={eventLogo}
+                            alt=""
+                            referrerPolicy="no-referrer"
+                            loading="lazy"
+                            onError={(e) => {
+                              e.currentTarget.style.display = 'none';
+                            }}
+                          />
+                        )}
+                        <span>{m.title || ev.name || 'Cricket Match'}</span>
+                      </span>
                       <span className="match-card-badge">{m.status === 'live' ? 'LIVE' : 'UPCOMING'}</span>
                     </div>
                     <div className="match-teams-row">
@@ -704,22 +722,14 @@ export default function MatchesPage() {
                         />
                       </div>
                     </div>
-                    <div
-                      style={{
-                        fontSize: 11.5,
-                        color: 'var(--text-3)',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                      }}
-                    >
-                      <span>{ev.name || 'Cricket Event'}</span>
-                      <span>{time}</span>
+                    <div className="match-card-footer">
+                      <span className="match-card-event-meta">{ev.name || 'Cricket Event'}</span>
+                      <span className="match-card-time-pill">{time}</span>
                     </div>
-                  </div>
+                  </GlassCard>
                 );
-              })
-            )}
+                })
+              )}
           </div>
         </div>
       </main>

@@ -1,15 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { GlassButton } from '../liquid-glass';
 
 const SHARE_URL = 'https://playupp.pages.dev/';
 const SHARE_TITLE = 'PlayUp — Live Sports & TV Channels';
 const SHARE_TEXT = 'Watch live cricket, football, sports and TV channels in HD on PlayUp!';
-const FALLBACK_QR = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(SHARE_URL)}&color=2563eb`;
+const FALLBACK_QR = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(SHARE_URL)}&color=27272a`;
 
 export default function ShareSiteWidget() {
   const [isOpen, setIsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [qrSrc, setQrSrc] = useState('/public/playup-qr.png');
-  const overlayRef = useRef(null);
+  const [qrSrc, setQrSrc] = useState('/public/playup-qr.png?v=2');
+  const drawerRef = useRef(null);
+  const scrimRef = useRef(null);
   const copyBtnRef = useRef(null);
   const lastFocusedRef = useRef(null);
   const copyTimeoutRef = useRef(null);
@@ -100,9 +102,9 @@ export default function ShareSiteWidget() {
     }
   }, [handleCopy]);
 
-  const handleOverlayKeyDown = (e) => {
-    if (e.key !== 'Tab' || !overlayRef.current) return;
-    const focusables = overlayRef.current.querySelectorAll('button:not([disabled]), [tabindex="0"]');
+  const handleDrawerKeyDown = (e) => {
+    if (e.key !== 'Tab' || !drawerRef.current) return;
+    const focusables = drawerRef.current.querySelectorAll('button:not([disabled]), [tabindex="0"]');
     if (!focusables.length) return;
     const first = focusables[0];
     const last = focusables[focusables.length - 1];
@@ -117,90 +119,75 @@ export default function ShareSiteWidget() {
     }
   };
 
+  const handleDrawerTransitionEnd = (e) => {
+    if (e.target !== drawerRef.current || !isOpen || !drawerRef.current) return;
+    drawerRef.current.querySelectorAll('[data-glass-host]').forEach((el) => {
+      el.dispatchEvent(new Event('glass-measure'));
+    });
+  };
+
   return (
     <>
-      <div
-        className="playup-share-tab"
+      <button
+        type="button"
+        className={`playup-share-tab${isOpen ? ' is-open' : ''}`}
         id="playupShareTab"
-        role="button"
-        tabIndex={0}
         aria-label="Share PlayUp"
+        aria-expanded={isOpen ? 'true' : 'false'}
         title="Share PlayUp"
         onClick={openModal}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            openModal();
-          }
-        }}
       >
-        <div className="playup-share-tab-icon" aria-hidden="true">
-          <svg
-            width="15"
-            height="15"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <circle cx="18" cy="5" r="3" />
-            <circle cx="6" cy="12" r="3" />
-            <circle cx="18" cy="19" r="3" />
-            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
-            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
-          </svg>
+        <div className="playup-share-tab-inner">
+          <span className="playup-share-tab-bar" aria-hidden="true" />
+          <div className="playup-share-tab-icon" aria-hidden="true">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+          </div>
+          <div className="playup-share-tab-labels">
+            <span className="playup-share-tab-sub">PLAYUP</span>
+            <span className="playup-share-tab-text">SHARE</span>
+          </div>
         </div>
-        <span className="playup-share-tab-text">SHARE SITE</span>
-      </div>
+      </button>
 
       <div
-        ref={overlayRef}
-        className={`playup-share-overlay${isOpen ? ' is-open' : ''}`}
+        ref={scrimRef}
+        className={`playup-share-scrim${isOpen ? ' is-open' : ''}`}
+        aria-hidden={!isOpen}
+        onClick={closeModal}
+      />
+
+      <div
+        ref={drawerRef}
+        className={`playup-share-drawer${isOpen ? ' is-open' : ''}`}
         id="playupShareModalOverlay"
         role="dialog"
         aria-modal="true"
         aria-labelledby="playupShareTitle"
-        aria-hidden={isOpen ? 'false' : 'true'}
+        aria-hidden={!isOpen}
         onClick={(e) => {
-          if (e.target === overlayRef.current) closeModal();
+          if (e.target === drawerRef.current) closeModal();
         }}
-        onKeyDown={handleOverlayKeyDown}
+        onKeyDown={handleDrawerKeyDown}
+        onTransitionEnd={handleDrawerTransitionEnd}
       >
         <div className="playup-share-modal" role="document">
-          <button
-            type="button"
-            className="playup-share-close"
-            id="playupShareCloseBtn"
-            aria-label="Close share dialog"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              closeModal();
-            }}
-          >
-            <svg
-              width="15"
-              height="15"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          </button>
-
-          <div className="playup-modal-stagger">
+          <div className="playup-share-drawer-header">
             <h2 className="playup-share-title" id="playupShareTitle">
               <span className="playup-title-icon" aria-hidden="true">
                 <svg
-                  width="20"
-                  height="20"
+                  width="18"
+                  height="18"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -217,8 +204,36 @@ export default function ShareSiteWidget() {
               </span>
               <span>Share PlayUp</span>
             </h2>
-            <p className="playup-share-subtitle">Share PlayUp with your friends</p>
+            <GlassButton
+              size="sm"
+              surface="liquid"
+              tint={0}
+              className="playup-share-btn playup-share-close"
+              id="playupShareCloseBtn"
+              aria-label="Close share drawer"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                closeModal();
+              }}
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </GlassButton>
           </div>
+
+          <p className="playup-share-subtitle">Share PlayUp with your friends</p>
 
           <div className="playup-modal-stagger">
             <div className="playup-share-qr-wrap">
@@ -269,10 +284,12 @@ export default function ShareSiteWidget() {
 
           <div className="playup-modal-stagger">
             <div className="playup-share-actions">
-              <button
+              <GlassButton
                 ref={copyBtnRef}
-                type="button"
-                className={`playup-share-btn-copy${copied ? ' is-copied' : ''}`}
+                size="md"
+                surface="liquid"
+                tint={0}
+                className={`playup-share-btn playup-share-btn-copy${copied ? ' is-copied' : ''}`}
                 id="playupShareCopyBtn"
                 onClick={handleCopy}
               >
@@ -283,7 +300,7 @@ export default function ShareSiteWidget() {
                       height="15"
                       viewBox="0 0 24 24"
                       fill="none"
-                      stroke="currentColor"
+                      stroke="#4ade80"
                       strokeWidth="2.6"
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -307,11 +324,13 @@ export default function ShareSiteWidget() {
                   )}
                 </span>
                 <span id="playupShareCopyText">{copied ? 'Copied!' : 'Copy Link'}</span>
-              </button>
+              </GlassButton>
 
-              <button
-                type="button"
-                className="playup-share-btn-native"
+              <GlassButton
+                size="md"
+                surface="liquid"
+                tint={0}
+                className="playup-share-btn playup-share-btn-native"
                 id="playupShareNativeBtn"
                 onClick={handleNativeShare}
               >
@@ -332,7 +351,7 @@ export default function ShareSiteWidget() {
                   <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
                 </svg>
                 <span>Share via...</span>
-              </button>
+              </GlassButton>
             </div>
           </div>
         </div>

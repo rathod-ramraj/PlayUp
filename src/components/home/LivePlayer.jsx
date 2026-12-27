@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import OneFlixBadge from '../common/OneFlixBadge';
 import PlayerLiveBadge from '../common/PlayerLiveBadge';
+import { GlassButton } from '../liquid-glass';
 
 export default function LivePlayer({
   playerWrapRef,
@@ -47,8 +48,8 @@ export default function LivePlayer({
             </div>
           </div>
           <div className="player-actions">
-            <button
-              type="button"
+            <GlassButton
+              size="sm"
               className="btn btn-ghost btn-sm player-fs-btn"
               id="playerFsBtn"
               aria-label="Toggle full screen"
@@ -72,31 +73,34 @@ export default function LivePlayer({
                 <path d="M9 21H5a2 2 0 0 1-2-2v-4" />
                 <path d="M15 21h4a2 2 0 0 0 2-2v-4" />
               </svg>
-            </button>
-            <button
-              type="button"
+            </GlassButton>
+            <GlassButton
+              size="sm"
               className="btn btn-ghost btn-sm player-reload-btn"
+              icon={
+                <svg
+                  className="player-reload-icon"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" />
+                  <polyline points="21 3 21 8 16 8" />
+                </svg>
+              }
+              iconPosition="start"
               onClick={onReload}
               aria-label="Reload stream"
               title="Reload Stream"
             >
-              <svg
-                className="player-reload-icon"
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" />
-                <polyline points="21 3 21 8 16 8" />
-              </svg>
               <span className="reload-label">Reload</span>
-            </button>
+            </GlassButton>
           </div>
         </div>
 
@@ -170,9 +174,9 @@ export default function LivePlayer({
             {serverStripServers.map((s) => {
               const isActive = activeServerId === s.streamId;
               return (
-                <button
+                <GlassButton
                   key={s.streamId}
-                  type="button"
+                  size="sm"
                   className={`ch-btn${isActive ? ' active' : ''}`}
                   data-id={s.streamId}
                   aria-pressed={isActive ? 'true' : 'false'}
@@ -183,7 +187,7 @@ export default function LivePlayer({
                 >
                   <span>{s.label}</span>
                   <span className="tag-badge">{s.tag || 'HD • DRM'}</span>
-                </button>
+                </GlassButton>
               );
             })}
           </div>
