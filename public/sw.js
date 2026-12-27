@@ -1,6 +1,6 @@
 'use strict';
 
-var CACHE = 'playup-v9';
+var CACHE = 'playup-v10';
 var HLS_CACHE = 'playup-hls-segments-v1';
 var PRECACHE = ['/', '/matches', '/public/manifest.json', '/public/icon-192.png', '/public/icon-512.png', '/public/icon-192-maskable.png', '/public/icon-512-maskable.png', '/public/apple-touch-icon.png', '/public/favicon.png', '/public/favicon.ico', '/public/robots.txt', '/public/sitemap.xml'];
 
@@ -81,6 +81,22 @@ self.addEventListener('activate', function (e) {
   );
 });
 
+/** Network-first for HTML navigations so deployments show up immediately. */
+function networkFirstShell(request) {
+  return fetch(request)
+    .then(function (res) {
+      if (res.ok) {
+        caches.open(CACHE).then(function (c) {
+          c.put(request, res.clone());
+        });
+      }
+      return res;
+    })
+    .catch(function () {
+      return caches.match(request);
+    });
+}
+
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
   var url = new URL(e.request.url);
@@ -90,5 +106,10 @@ self.addEventListener('fetch', function (e) {
     return;
   }
   if (url.origin !== self.location.origin) return;
-  e.respondWith(shellFetch(e.request));
+  var isNav =
+    e.request.mode === 'navigate' ||
+    (e.request.headers.get('accept') || '').includes('text/html') ||
+    url.pathname === '/' ||
+    url.pathname.endsWith('.html');
+  e.respondWith(isNav ? networkFirstShell(e.request) : shellFetch(e.request));
 });
