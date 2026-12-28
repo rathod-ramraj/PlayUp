@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import BgGrid from '../components/common/BgGrid';
+import GlassSettingsControl from '../components/common/GlassSettingsControl';
 import OneFlixBadge from '../components/common/OneFlixBadge';
 import PlayerLiveBadge from '../components/common/PlayerLiveBadge';
 import ShareSiteWidget from '../components/common/ShareSiteWidget';
@@ -219,7 +220,10 @@ export default function PlayUpAltPage() {
 
       <nav className="navbar">
         <div className="logo">PLAYUP</div>
-        <PlayerLiveBadge inNav />
+        <div className="playup-alt-nav-right" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <PlayerLiveBadge inNav />
+          <GlassSettingsControl />
+        </div>
       </nav>
 
       <div className="container">

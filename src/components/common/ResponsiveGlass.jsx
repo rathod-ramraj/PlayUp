@@ -1,20 +1,22 @@
 import { Children, cloneElement } from 'react';
 import { GlassButton, GlassCard, GlassLayer } from '../liquid-glass';
+import { useLiquidGlassEnabled } from '../../hooks/useLiquidGlassSetting';
 import { useIsMobileGlass } from '../../hooks/useMobileGlass';
 
 /**
- * Desktop: full WebGL GlassLayer.
- * Mobile (<= 768px): skipped so CSS handles lightweight glass without canvas/scroll overhead.
+ * Desktop (with Liquid Glass enabled): full WebGL GlassLayer.
+ * Mobile or Glass Effects disabled: skipped so lightweight CSS handles surfaces without canvas/scroll overhead.
  */
 export function ResponsiveGlassLayer(props) {
   const isMobile = useIsMobileGlass();
-  if (isMobile) return null;
+  const [glassEnabled] = useLiquidGlassEnabled();
+  if (isMobile || !glassEnabled) return null;
   return <GlassLayer {...props} />;
 }
 
 /**
- * Desktop: full WebGL GlassCard.
- * Mobile (<= 768px): lightweight dark surface div with identical layout classes.
+ * Desktop (with Liquid Glass enabled): full WebGL GlassCard.
+ * Mobile or Glass Effects disabled: lightweight dark surface div with identical layout classes.
  */
 export function ResponsiveGlassCard({
   children,
@@ -31,7 +33,8 @@ export function ResponsiveGlassCard({
   ...rest
 }) {
   const isMobile = useIsMobileGlass();
-  if (isMobile) {
+  const [glassEnabled] = useLiquidGlassEnabled();
+  if (isMobile || !glassEnabled) {
     return (
       <div data-glass-lite="card" className={className} {...rest}>
         {children}
@@ -58,8 +61,8 @@ export function ResponsiveGlassCard({
 }
 
 /**
- * Desktop: full WebGL GlassButton.
- * Mobile (<= 768px): lightweight native button/element styled with Liquid Glass CSS.
+ * Desktop (with Liquid Glass enabled): full WebGL GlassButton.
+ * Mobile or Glass Effects disabled: lightweight native button/element styled cleanly without WebGL or blur.
  */
 export function ResponsiveGlassButton({
   children,
@@ -77,7 +80,8 @@ export function ResponsiveGlassButton({
   ...rest
 }) {
   const isMobile = useIsMobileGlass();
-  if (isMobile) {
+  const [glassEnabled] = useLiquidGlassEnabled();
+  if (isMobile || !glassEnabled) {
     const content = (label) => (
       <>
         {icon && iconPosition === 'start' && icon}

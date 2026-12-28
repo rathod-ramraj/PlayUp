@@ -1476,15 +1476,15 @@ html.player-mobile-fs .page-matches #oneflix-fab {
   }
 
   .page-matches .nav-menu .nav-mobile-keep {
-    padding: 6px 9px;
-    font-size: 12.5px;
+    padding: 6px 8px;
+    font-size: 12px;
   }
 
   .page-matches .nav-cta {
     display: inline-flex !important;
     align-items: center;
-    padding: 6px 12px !important;
-    font-size: 12.5px !important;
+    padding: 6px 10px !important;
+    font-size: 12px !important;
   }
 
 }
@@ -1493,12 +1493,12 @@ html.player-mobile-fs .page-matches #oneflix-fab {
 @media (max-width: 380px) {
 
   .page-matches #site-nav {
-    padding: 0 4px 0 10px;
+    padding: 0 5px 0 9px;
     gap: 4px;
   }
 
   .page-matches .nav-logo-text {
-    font-size: 13.5px;
+    font-size: 13px;
   }
 
   .page-matches .nav-logo .live-badge {
@@ -1507,9 +1507,14 @@ html.player-mobile-fs .page-matches #oneflix-fab {
     letter-spacing: .4px;
   }
 
+  .page-matches .nav-menu .nav-mobile-keep {
+    padding: 5px 6px;
+    font-size: 11px;
+  }
+
   .page-matches .nav-cta {
-    padding: 5px 9px !important;
-    font-size: 11.5px !important;
+    padding: 5px 8px !important;
+    font-size: 11px !important;
   }
 
   .page-matches .nav-toggle {
@@ -1530,6 +1535,18 @@ html.player-mobile-fs .page-matches #oneflix-fab {
     opacity: 1;
     transform: translateY(0) scale(1);
   }
+}
+
+.page-matches .match-card[data-glass-lite="card"] {
+  background: rgba(22, 24, 30, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.page-matches .match-card[data-glass-lite="card"].is-selected {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: #ffffff;
+  box-shadow: 0 0 0 1px #ffffff, 0 6px 20px rgba(0, 0, 0, 0.4);
 }
 
 /* ─── MOBILE LIGHTWEIGHT LIQUID GLASS & REDUCED MOTION ─── */

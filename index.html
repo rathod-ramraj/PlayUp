@@ -7,7 +7,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script>
     try {
+      var glassDisabled = localStorage.getItem('playup_liquid_glass') === '0';
+      if (glassDisabled) {
+        document.documentElement.classList.add('glass-effects-off');
+      }
       if (
+        !glassDisabled &&
         window.self === window.top &&
         !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) &&
         sessionStorage.getItem('playup_site_intro_shown') !== '1'

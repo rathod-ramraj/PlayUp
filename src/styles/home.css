@@ -2162,10 +2162,10 @@ html.perf-iframe-active .glass-card::after {
     top: max(16px, env(safe-area-inset-top));
     min-width: 0;
     width: fit-content;
-    max-width: calc(100% - 24px);
+    max-width: calc(100% - 20px);
     height: 48px;
-    padding: 0 8px 0 12px;
-    gap: 16px;
+    padding: 0 7px 0 12px;
+    gap: 10px;
   }
 
 
@@ -2190,7 +2190,7 @@ html.perf-iframe-active .glass-card::after {
 
 
   .page-home .nav-right {
-    gap: 6px;
+    gap: 5px;
   }
 
 
@@ -2215,16 +2215,16 @@ html.perf-iframe-active .glass-card::after {
 
 
   .page-home .nav-menu .nav-mobile-keep {
-    padding: 6px 9px;
-    font-size: 12.5px;
+    padding: 6px 8px;
+    font-size: 12px;
   }
 
 
   .page-home .nav-cta {
     display: inline-flex !important;
     align-items: center;
-    padding: 6px 12px !important;
-    font-size: 12.5px !important;
+    padding: 6px 10px !important;
+    font-size: 12px !important;
   }
 
 }
@@ -2233,18 +2233,18 @@ html.perf-iframe-active .glass-card::after {
 @media (max-width: 380px) {
 
   .page-home #site-nav {
-    gap: 8px;
-    padding: 0 6px 0 10px;
+    gap: 6px;
+    padding: 0 6px 0 9px;
   }
 
   .page-home .nav-menu .nav-mobile-keep {
-    padding: 5px 7px;
-    font-size: 11.5px;
+    padding: 5px 6px;
+    font-size: 11px;
   }
 
   .page-home .nav-cta {
-    padding: 5px 10px !important;
-    font-size: 11.5px !important;
+    padding: 5px 8px !important;
+    font-size: 11px !important;
   }
 
 }
@@ -2253,8 +2253,8 @@ html.perf-iframe-active .glass-card::after {
 @media (max-width: 380px) {
 
   .page-home #site-nav {
-    padding: 0 6px 0 10px;
-    gap: 10px;
+    padding: 0 6px 0 9px;
+    gap: 6px;
   }
 
 
@@ -2264,7 +2264,7 @@ html.perf-iframe-active .glass-card::after {
 
 
   .page-home .nav-logo-text {
-    font-size: 13.5px;
+    font-size: 13px;
   }
 
 
@@ -3027,6 +3027,27 @@ html.perf-iframe-active .glass-card::after {
 }
 
 
+.page-home #sportsChannelsCol .sports-sec-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+
+.page-home #sportsChannelsCol .match-card-badge {
+  line-height: 1;
+  padding: 4px 10px;
+  align-items: center;
+  gap: 6px;
+}
+
+
+.page-home #sportsChannelsCol .match-card-badge::before {
+  flex-shrink: 0;
+}
+
+
 @media (hover: hover) and (pointer: fine) {
 
   .page-home #channelsCol .match-card:hover,
@@ -3086,10 +3107,19 @@ html.perf-iframe-active .glass-card::after {
   will-change: auto;
 }
 
-.page-home [data-glass-host]:not(.willow-card):not(.match-card)[data-glass-ready],
-.page-home [data-glass-host]:not(.willow-card):not(.match-card)[data-glass-ready]:hover,
-.page-home [data-glass-host]:not(.willow-card):not(.match-card)[data-glass-ready]:active {
+.page-home [data-glass-host]:not(#site-nav):not(.willow-card):not(.match-card)[data-glass-ready] {
   transform: none;
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .page-home [data-glass-host]:not(#site-nav):not(.willow-card):not(.match-card)[data-glass-ready]:hover {
+    transform: translateY(-1.5px) scale(1.015);
+  }
+}
+
+.page-home [data-glass-host]:not(#site-nav):not(.willow-card):not(.match-card)[data-glass-ready]:active {
+  transform: scale(0.97);
 }
 
 .page-home [data-glass-host] .sr-only {
@@ -3102,6 +3132,92 @@ html.perf-iframe-active .glass-card::after {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* Desktop & global lite-glass button/card base styles (used when Glass Effects is Off) */
+.page-home [data-glass-lite="button"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-family: var(--font);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.page-home .hero-cta-row [data-glass-host]:hover,
+.page-home .hero-cta-row .btn-primary:hover,
+.page-home .hero-cta-row .btn-secondary-outline:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.page-home .hero-cta-row [data-glass-lite="button"] {
+  min-height: 52px;
+  padding: 12px 26px;
+  font-size: 15px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.page-home .hero-cta-row [data-glass-lite="button"].btn-primary,
+.page-home .hero-cta-row [data-glass-lite="button"].btn-secondary-outline {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.page-home .glass-text [data-glass-lite="button"] {
+  min-height: 50px;
+  padding: 12px 26px;
+  font-size: 15px;
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+.page-home [data-glass-lite="button"].footer-github-btn {
+  min-height: 48px;
+  padding: 12px 24px;
+  font-size: 14px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.page-home [data-glass-lite="button"].ch-btn.active {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.page-home [data-glass-lite="button"].btn-scroll-arrow {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+}
+
+.page-home [data-glass-lite="button"].player-fs-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+}
+
+.page-home [data-glass-lite="button"].player-reload-btn {
+  height: 34px;
+  padding: 0 14px;
+  font-size: 12.5px;
 }
 
 /* ─── MOBILE LIGHTWEIGHT LIQUID GLASS & GPU OPTIMIZATIONS ─── */

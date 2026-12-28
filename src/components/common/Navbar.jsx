@@ -1,5 +1,6 @@
 import { memo, useCallback, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import GlassSettingsControl from './GlassSettingsControl';
 import PlayerLiveBadge from './PlayerLiveBadge';
 import { ResponsiveGlassLayer } from './ResponsiveGlass';
 import { useLiveUsers } from '../../hooks/useLiveUsers';
@@ -72,6 +73,7 @@ function Navbar({ variant = 'home' }) {
           <Link to="/matches" className="nav-link nav-cta active">
             Live Matches
           </Link>
+          <GlassSettingsControl />
         </div>
       </nav>
     );
@@ -125,6 +127,7 @@ function Navbar({ variant = 'home' }) {
         <a href="#live-matches" className="nav-link nav-cta" onClick={(e) => handleHashClick(e, '#live-matches')}>
           Live Matches
         </a>
+        <GlassSettingsControl />
       </div>
     </nav>
   );

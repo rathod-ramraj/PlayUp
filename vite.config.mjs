@@ -120,6 +120,11 @@ function playupCompatPlugin() {
 
 export default defineConfig({
   plugins: [react(), playupCompatPlugin()],
+  resolve: {
+    alias: {
+      '@': path.resolve(import.meta.dirname, 'src'),
+    },
+  },
   build: {
     outDir: 'dist',
     sourcemap: false,

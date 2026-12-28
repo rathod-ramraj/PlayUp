@@ -77,16 +77,17 @@ function StarSportsSection({ data, activeChannelId, onSelectSportsChannel }) {
     <>
       <div className="divider" id="sportsDivider" style={hidden ? { display: 'none' } : undefined} />
       <div className="section" id="sportsChannelsCol" style={hidden ? { display: 'none' } : undefined}>
-        <div className="s-label">
-          Star &amp; Sony Sports
+        <div className="sports-sec-header">
+          <div>
+            <div className="s-label">
+              Star &amp; Sony Sports
+            </div>
+            <div className="s-title">Switch instantly</div>
+          </div>
+          <div className="match-card-badge">ONLINE</div>
         </div>
-        <div className="s-title">Switch instantly</div>
         <div className="s-desc">Tap any channel to start watching. If one stream fails, try another channel.</div>
         <div className="match-card">
-          <div className="match-card-header">
-            <div className="match-card-title">24/7 Sports Streams</div>
-            <div className="match-card-badge">ONLINE</div>
-          </div>
           <div className="ch-grid" id="sportsChGrid">
             {sortedChannels === null ? (
               <div style={{ padding: 16, color: 'var(--text-3)', fontSize: 13, gridColumn: '1/-1', textAlign: 'center' }}>

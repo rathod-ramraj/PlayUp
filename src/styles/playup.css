@@ -1013,6 +1013,26 @@
             border-color: #ffffff;
         }
 
+        .page-playup [data-glass-lite="button"].btn-scroll-arrow {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            cursor: pointer;
+        }
+
+        .page-playup .willow-card[data-glass-lite="card"] {
+            background: rgba(22, 24, 30, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+        }
+
 
         @media (max-width: 640px) {
 

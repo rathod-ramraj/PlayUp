@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { getLiquidGlassEnabled } from "../../hooks/useLiquidGlassSetting";
 
 export type IntroPhase = "idle" | "playing" | "leaving" | "done";
 
@@ -544,6 +545,7 @@ function isEmbeddedInIframe() {
 
 function shouldPlayIntroOncePerTab() {
   if (typeof window === "undefined") return false;
+  if (!getLiquidGlassEnabled()) return false;
   if (isEmbeddedInIframe()) return false;
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     return false;

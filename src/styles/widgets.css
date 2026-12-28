@@ -1213,6 +1213,281 @@ body.share-modal-open {
   }
 }
 
+[data-glass-lite="button"].playup-share-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+
+[data-glass-lite="card"].match-glass-card {
+  position: relative;
+  border-radius: 24px !important;
+  background: rgba(22, 24, 30, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.36) !important;
+  color: #ffffff;
+}
+
+[data-glass-lite="card"].match-glass-card.is-selected {
+  border-color: #ffffff !important;
+  box-shadow: 0 0 0 1px #ffffff, 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* ─── NAVBAR PERFORMANCE / LIQUID GLASS SETTINGS ─── */
+.nav-settings-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  z-index: 3;
+}
+
+.nav-settings-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  cursor: pointer;
+  flex-shrink: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-settings-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.34);
+  }
+}
+
+.nav-settings-btn:active {
+  transform: scale(0.95);
+}
+
+.nav-settings-btn.is-open {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.nav-settings-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #4ade80;
+  box-shadow: 0 0 6px rgba(74, 222, 128, 0.7);
+  pointer-events: none;
+}
+
+.nav-settings-btn.is-off .nav-settings-dot {
+  background: #9ca3af;
+  box-shadow: none;
+}
+
+.glass-settings-popover {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  width: min(330px, calc(100vw - 24px));
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: rgba(22, 24, 30, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  z-index: 9500;
+  overflow: visible;
+  text-align: left;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.glass-settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.glass-settings-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.glass-settings-status {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 2.5px 8px;
+  border-radius: 9999px;
+}
+
+.glass-settings-status.is-on {
+  color: #86efac;
+  background: rgba(34, 197, 94, 0.14);
+  border: 1px solid rgba(74, 222, 128, 0.35);
+}
+
+.glass-settings-status.is-off {
+  color: #d4d4d8;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+/* Plain-CSS styling for Liquid Glass Switch control (no Tailwind installed) */
+.playup-glass-switch > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.playup-glass-switch button[role="switch"] {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+  border-radius: 9999px;
+  appearance: none;
+  -webkit-appearance: none;
+  outline: none;
+}
+
+.playup-glass-switch button[role="switch"]:focus-visible {
+  outline: 2px solid #3291ff;
+  outline-offset: 2px;
+}
+
+.playup-glass-switch button[role="switch"]:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.playup-glass-switch button[role="switch"] > canvas {
+  position: absolute;
+  pointer-events: none;
+  max-width: none;
+}
+
+.playup-glass-switch button[role="switch"] > span {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: #34353b;
+}
+
+.playup-glass-switch button[role="switch"] > span > span:first-child {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  transition: opacity 200ms ease;
+}
+
+.playup-glass-switch button[role="switch"] > span > span:last-child {
+  position: absolute;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: transform 200ms ease;
+}
+
+.playup-glass-switch label {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  text-align: left;
+  min-width: 0;
+}
+
+.playup-glass-switch label > span:first-child {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #ffffff;
+  line-height: 1.3;
+}
+
+.playup-glass-switch label > span:last-child {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.65);
+  line-height: 1.38;
+}
+
+@media (max-width: 640px) {
+  .nav-settings-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .nav-settings-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .nav-settings-dot {
+    top: 4px;
+    right: 4px;
+    width: 5px;
+    height: 5px;
+  }
+
+  .glass-settings-popover {
+    top: calc(100% + 10px);
+    width: min(304px, calc(100vw - 36px));
+    padding: 12px 14px;
+    border-radius: 18px;
+  }
+}
+
+@media (max-width: 380px) {
+  .nav-settings-btn {
+    width: 28px;
+    height: 28px;
+  }
+
+  .nav-settings-btn svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
 /* ─── TRAILER INTRO OVERLAY ─── */
 .site-intro-overlay {
   position: fixed;
@@ -1234,4 +1509,229 @@ body.share-modal-open {
   height: 100%;
   display: block;
   pointer-events: none;
+}
+
+/* ─── GLOBAL PERFORMANCE MODE (LIQUID GLASS OFF) ─── */
+html.glass-effects-off {
+  --blur: none !important;
+}
+
+html.glass-effects-off *,
+html.glass-effects-off *::before,
+html.glass-effects-off *::after {
+  animation: none !important;
+  transition: none !important;
+  will-change: auto !important;
+  scroll-behavior: auto !important;
+}
+
+html.glass-effects-off #site-nav,
+html.glass-effects-off .navbar,
+html.glass-effects-off .player-card,
+html.glass-effects-off .player-bar,
+html.glass-effects-off .player-note-banner,
+html.glass-effects-off .player-msg-overlay,
+html.glass-effects-off .player-fs-exit,
+html.glass-effects-off .glass-card,
+html.glass-effects-off .glass-mock,
+html.glass-effects-off .alt-visual-card,
+html.glass-effects-off .feat-card,
+html.glass-effects-off .match-card,
+html.glass-effects-off .willow-card,
+html.glass-effects-off .willow-card-badge,
+html.glass-effects-off .willow-card-time,
+html.glass-effects-off .card,
+html.glass-effects-off .ch-btn,
+html.glass-effects-off .btn,
+html.glass-effects-off .btn-ghost,
+html.glass-effects-off .btn-secondary-outline,
+html.glass-effects-off .btn-scroll-arrow,
+html.glass-effects-off .hero-badge,
+html.glass-effects-off .live-badge,
+html.glass-effects-off .match-card-badge,
+html.glass-effects-off .oneflix-player-badge,
+html.glass-effects-off .player-live-count-badge,
+html.glass-effects-off .playup-share-tab-inner,
+html.glass-effects-off .playup-share-scrim,
+html.glass-effects-off .playup-share-modal,
+html.glass-effects-off .playup-share-modal-wrapper,
+html.glass-effects-off .playup-share-close,
+html.glass-effects-off .playup-share-btn,
+html.glass-effects-off .glass-settings-popover,
+html.glass-effects-off .nav-settings-btn,
+html.glass-effects-off #ks-toast,
+html.glass-effects-off #oneflix-fab,
+html.glass-effects-off #dt-block,
+html.glass-effects-off .modal-overlay,
+html.glass-effects-off .modal,
+html.glass-effects-off .server-btn,
+html.glass-effects-off .header,
+html.glass-effects-off #status,
+html.glass-effects-off .sp-fit-btn,
+html.glass-effects-off .ch-tab,
+html.glass-effects-off [data-glass-lite],
+html.glass-effects-off [data-glass-host] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html.glass-effects-off #site-nav,
+html.glass-effects-off .navbar {
+  background: rgba(20, 22, 28, 0.96) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
+}
+
+html.glass-effects-off .player-card,
+html.glass-effects-off .card,
+html.glass-effects-off .glass-card,
+html.glass-effects-off .alt-visual-card,
+html.glass-effects-off .modal {
+  background: rgba(16, 18, 24, 0.96) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42) !important;
+}
+
+html.glass-effects-off .feat-card,
+html.glass-effects-off .match-card.match-glass-card,
+html.glass-effects-off .page-matches .match-card,
+html.glass-effects-off .willow-card,
+html.glass-effects-off [data-glass-lite="card"].match-glass-card {
+  background: rgba(20, 22, 28, 0.94) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+}
+
+html.glass-effects-off #channelsCol .match-card,
+html.glass-effects-off #sportsChannelsCol .match-card,
+html.glass-effects-off #channelsCol .match-card:hover,
+html.glass-effects-off #sportsChannelsCol .match-card:hover {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html.glass-effects-off .feat-card.is-selected,
+html.glass-effects-off .match-card.is-selected,
+html.glass-effects-off .willow-card.is-selected,
+html.glass-effects-off [data-glass-lite="card"].match-glass-card.is-selected {
+  border-color: #ffffff !important;
+  box-shadow: 0 0 0 1px #ffffff, 0 4px 16px rgba(0, 0, 0, 0.4) !important;
+}
+
+html.glass-effects-off .playup-share-scrim {
+  background: rgba(0, 0, 0, 0.84) !important;
+}
+
+html.glass-effects-off .playup-share-modal,
+html.glass-effects-off .glass-settings-popover {
+  background: rgba(18, 20, 26, 0.98) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65) !important;
+}
+
+html.glass-effects-off .playup-share-tab-inner,
+html.glass-effects-off #oneflix-fab {
+  background: rgba(20, 22, 28, 0.96) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5) !important;
+}
+
+html.glass-effects-off .g {
+  background: linear-gradient(135deg, #60a5fa 0%, #a855f7 50%, #3b82f6 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+/* Disable heavy hover transforms/glows on cards & chrome, keep subtle button hover */
+html.glass-effects-off .nav-link:not(.nav-cta):hover,
+html.glass-effects-off .match-card:hover,
+html.glass-effects-off .feat-card:hover,
+html.glass-effects-off .willow-card:hover,
+html.glass-effects-off .ch-card:hover,
+html.glass-effects-off .ch-card:hover::after,
+html.glass-effects-off .ch-list-item:hover,
+html.glass-effects-off .playup-share-qr-wrap:hover,
+html.glass-effects-off .playup-share-url-box:hover,
+html.glass-effects-off #oneflix-fab:hover,
+html.glass-effects-off [data-glass-lite="card"]:hover {
+  transform: none !important;
+  filter: none !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html.glass-effects-off .btn:hover,
+  html.glass-effects-off .ch-btn:hover,
+  html.glass-effects-off .btn-scroll-arrow:hover,
+  html.glass-effects-off .nav-settings-btn:hover,
+  html.glass-effects-off .playup-share-btn:hover,
+  html.glass-effects-off .playup-share-close:hover,
+  html.glass-effects-off .server-btn:hover,
+  html.glass-effects-off .ch-tab:hover,
+  html.glass-effects-off .sp-btn:hover,
+  html.glass-effects-off .sp-fit-btn:hover,
+  html.glass-effects-off .hero-cta-row [data-glass-lite="button"]:hover,
+  html.glass-effects-off .hero-cta-row .btn-primary:hover,
+  html.glass-effects-off .hero-cta-row .btn-secondary-outline:hover,
+  html.glass-effects-off .btn-ghost:hover,
+  html.glass-effects-off .btn-dark:hover,
+  html.glass-effects-off .footer-github-btn:hover {
+    background: rgba(255, 255, 255, 0.16) !important;
+    border-color: rgba(255, 255, 255, 0.36) !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+    transform: translateY(-1px) !important;
+  }
+
+  html.glass-effects-off .ch-btn.active:hover {
+    background: rgba(255, 255, 255, 0.22) !important;
+    border-color: #ffffff !important;
+    color: #ffffff !important;
+    transform: translateY(-1px) !important;
+  }
+
+  html.glass-effects-off .nav-cta:hover {
+    background: #e8e8ec !important;
+    color: #0a0a0f !important;
+    box-shadow: none !important;
+    transform: translateY(-1px) !important;
+  }
+}
+
+html.glass-effects-off .nav-link:not(.nav-cta):not(.active):hover {
+  background: transparent !important;
+  color: var(--text-2) !important;
+}
+
+html.glass-effects-off .feat-card:hover,
+html.glass-effects-off .match-card.match-glass-card:not(.is-selected):hover,
+html.glass-effects-off .page-matches .match-card:not(.is-selected):hover,
+html.glass-effects-off .willow-card:not(.is-selected):hover {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+}
+
+html.glass-effects-off .willow-card:hover .willow-card-play-tag {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+
+html.glass-effects-off .playup-share-tab:hover {
+  transform: translateY(-50%) translateX(0) !important;
+  filter: none !important;
+}
+
+html.glass-effects-off .playup-share-tab:hover .playup-share-tab-inner {
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45) !important;
+}
+
+html.glass-effects-off .playup-share-url-box:hover {
+  background: transparent !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}
+
+html.glass-effects-off .playup-share-qr-wrap:hover {
+  box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.55) !important;
 }
